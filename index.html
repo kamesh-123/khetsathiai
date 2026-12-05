@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f6f7f0">
+    <title>KhetSathi | Farming Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="brand-row">
+                <div class="brand-mark"><i data-lucide="sprout"></i></div>
+                <div class="brand-name">khet<span>sathi</span><small>FARMING ASSISTANT</small></div>
+                <button class="icon-button mobile-close" id="closeSidebar" aria-label="Close navigation"><i data-lucide="x"></i></button>
+            </div>
+
+            <div class="nav-group-label" data-i18n="workspace">WORKSPACE</div>
+            <nav class="primary-nav" aria-label="Main navigation">
+                <button class="nav-item active" data-view="chat"><i data-lucide="square-pen"></i><span data-i18n="newChat">New Chat</span><kbd>⌘ K</kbd></button>
+                <button class="nav-item" data-view="history"><i data-lucide="clock-3"></i><span data-i18n="chatHistory">Chat History</span></button>
+                <button class="nav-item" data-view="guide"><i data-lucide="book-open"></i><span data-i18n="cropGuide">Crop Guide</span></button>
+                <button class="nav-item" data-view="disease"><i data-lucide="scan-line"></i><span data-i18n="diseaseDetection">Disease Detection</span><span class="nav-new">AI</span></button>
+            </nav>
+
+            <div class="sidebar-divider"></div>
+            <div class="history-heading"><span data-i18n="recentChats">RECENT CHATS</span><button class="icon-button small-icon" id="clearHistory" aria-label="Clear recent chats"><i data-lucide="ellipsis"></i></button></div>
+            <div class="history-list" id="historyList">
+                <button class="history-item" data-chat="onion"><i data-lucide="message-square"></i><span>Onion leaf spots</span><time>10:42</time></button>
+                <button class="history-item" data-chat="watering"><i data-lucide="message-square"></i><span>Drip irrigation timing</span><time>Yesterday</time></button>
+                <button class="history-item" data-chat="market"><i data-lucide="message-square"></i><span>Market price outlook</span><time>Mon</time></button>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="field-status"><span class="status-pulse"></span><span data-i18n="fieldStatus">Your field is looking good</span><i data-lucide="arrow-up-right"></i></div>
+                <button class="profile-button">
+          <span class="avatar">RP</span>
+          <span class="profile-copy"><strong>Ramesh Patil</strong><small data-i18n="farmer">Farmer · Nashik</small></span>
+          <i data-lucide="chevron-down"></i>
+        </button>
+            </div>
+        </aside>
+
+        <div class="sidebar-scrim" id="sidebarScrim"></div>
+        <div class="main-area">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="icon-button menu-button" id="menuToggle" aria-label="Open navigation"><i data-lucide="panel-left"></i></button>
+                    <div class="breadcrumb"><span data-i18n="workspace">Workspace</span><i data-lucide="chevron-right"></i><strong id="pageTitle" data-i18n="newChat">New Chat</strong></div>
+                </div>
+                <div class="topbar-right">
+                    <div class="location-chip"><i data-lucide="map-pin"></i><span>Nashik, Maharashtra</span><span class="live-dot"></span></div>
+                    <span class="topbar-divider"></span>
+                    <label class="language-control" aria-label="Choose language"><i data-lucide="languages"></i>
+            <select id="languageSelect"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
+            <i data-lucide="chevron-down"></i>
+          </label>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <section class="view active" id="chatView">
+                    <div class="chat-layout">
+                        <div class="conversation-column">
+                            <div class="welcome-state" id="welcomeState">
+                                <div class="season-line"><span class="season-dot"></span><span data-i18n="season">KHARIF SEASON · WEEK 3</span><span class="season-divider"></span><span data-i18n="farmName">PATIL FARM</span></div>
+                                <div class="welcome-title-wrap">
+                                    <div class="greeting-mark"><i data-lucide="sun"></i></div>
+                                    <h1 data-i18n="greeting">Namaskar, Ramesh.<br><em>How can I help your farm today?</em></h1>
+                                </div>
+                                <p class="welcome-copy" data-i18n="welcomeCopy">Your fields have a lot going on. Ask me anything about your crops, weather, or next steps.</p>
+                                <div class="prompt-label" data-i18n="suggestions">A FEW THINGS WE CAN FIGURE OUT</div>
+                                <div class="prompt-grid">
+                                    <button class="prompt-card" data-prompt="What should I check on my onion crop this week?"><span class="prompt-icon green"><i data-lucide="leaf"></i></span><span data-i18n="promptOnion">Check my onion crop</span><i data-lucide="arrow-up-right"></i></button>
+                                    <button class="prompt-card" data-prompt="Is rain expected in Nashik this week, and should I irrigate?"><span class="prompt-icon blue"><i data-lucide="cloud-sun"></i></span><span data-i18n="promptWeather">Plan around this week's weather</span><i data-lucide="arrow-up-right"></i></button>
+                                    <button class="prompt-card" data-prompt="How can I spot early signs of thrips on onion leaves?"><span class="prompt-icon yellow"><i data-lucide="scan-eye"></i></span><span data-i18n="promptPests">Identify early pest signs</span><i data-lucide="arrow-up-right"></i></button>
+                                    <button class="prompt-card" data-prompt="What should I do before the next fertilizer application?"><span class="prompt-icon rose"><i data-lucide="calendar-days"></i></span><span data-i18n="promptPlan">Plan my next field task</span><i data-lucide="arrow-up-right"></i></button>
+                                </div>
+                            </div>
+
+                            <div class="chat-stream" id="chatStream" aria-live="polite"></div>
+                            <div class="composer-wrap">
+                                <div class="upload-preview" id="uploadPreview" hidden><img id="uploadThumb" alt="Selected crop image">
+                                    <div><strong id="uploadName">Crop image</strong><small data-i18n="readyToAttach">Ready to attach</small></div><button class="icon-button small-icon" id="removeUpload" aria-label="Remove image"><i data-lucide="x"></i></button></div>
+                                <div class="composer-box">
+                                    <textarea id="messageInput" rows="1" data-i18n-placeholder="composerPlaceholder" placeholder="Ask about your crop, soil, pests, or plans..."></textarea>
+                                    <div class="composer-toolbar">
+                                        <div class="composer-tools">
+                                            <button class="tool-button" id="uploadButton"><i data-lucide="image-plus"></i><span data-i18n="addPhoto">Add a photo</span></button>
+                                            <span class="tool-divider"></span>
+                                            <button class="tool-button voice-button" id="voiceButton"><i data-lucide="mic"></i><span data-i18n="voice">Voice</span></button>
+                                        </div>
+                                        <button class="send-button" id="sendButton" aria-label="Send message"><i data-lucide="arrow-up"></i></button>
+                                    </div>
+                                </div>
+                                <input type="file" id="imageInput" accept="image/*" hidden>
+                                <div class="composer-footnote"><i data-lucide="shield-check"></i><span data-i18n="privacyNote">Your farm details stay private. Advice is a guide, not a substitute for local expertise.</span></div>
+                            </div>
+                        </div>
+
+                        <aside class="field-panel">
+                            <div class="panel-head">
+                                <div><span class="eyebrow" data-i18n="yourFarm">YOUR FARM</span>
+                                    <h2 data-i18n="fieldSnapshot">Field snapshot</h2>
+                                </div><button class="icon-button small-icon" aria-label="More field options"><i data-lucide="ellipsis"></i></button></div>
+                            <div class="farm-photo"><img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=85" alt="Green agricultural fields in the Nashik countryside"><span class="photo-caption"><i data-lucide="map-pin"></i> Deolali, Nashik</span>
+                                <button
+                                    class="photo-expand" aria-label="View field"><i data-lucide="expand"></i></button>
+                            </div>
+                            <div class="crop-summary">
+                                <div class="crop-title-row">
+                                    <div class="crop-icon"><i data-lucide="wheat"></i></div>
+                                    <div><span class="eyebrow" data-i18n="currentCrop">CURRENT CROP</span>
+                                        <h3 data-i18n="onionCrop">Red onion</h3>
+                                    </div><span class="healthy-badge"><span></span><span data-i18n="healthy">Healthy</span></span>
+                                </div>
+                                <div class="crop-meta"><span><i data-lucide="land-plot"></i><span data-i18n="areaValue">0.8 acre</span></span><span><i data-lucide="calendar-days"></i><span data-i18n="daysValue">42 days in</span></span>
+                                </div>
+                                <div class="growth-progress">
+                                    <div class="progress-label"><span data-i18n="growthStage">Growth stage</span><strong data-i18n="vegetative">Vegetative</strong></div>
+                                    <div class="progress-track"><span></span></div>
+                                    <div class="progress-ticks"><span data-i18n="planting">Planting</span><span data-i18n="bulbing">Bulbing</span><span data-i18n="harvest">Harvest</span></div>
+                                </div>
+                            </div>
+                            <div class="panel-divider"></div>
+                            <div class="weather-row">
+                                <div class="weather-symbol"><i data-lucide="cloud-sun"></i></div>
+                                <div class="weather-copy"><strong>28°<small>C</small></strong><span data-i18n="partlyCloudy">Partly cloudy</span></div>
+                                <div class="weather-meta"><span><i data-lucide="droplets"></i> 62%</span><span><i data-lucide="wind"></i> 8 km/h</span></div>
+                            </div>
+                            <div class="weather-note"><i data-lucide="cloud-drizzle"></i><span data-i18n="rainNote">Light showers possible tomorrow afternoon</span><i data-lucide="arrow-up-right"></i></div>
+                            <div class="panel-divider"></div>
+                            <div class="next-task-head">
+                                <div><span class="eyebrow" data-i18n="comingUp">COMING UP</span>
+                                    <h3 data-i18n="nextFieldTask">Next field task</h3>
+                                </div><button class="icon-button small-icon" aria-label="Add field task"><i data-lucide="plus"></i></button></div>
+                            <div class="task-row"><span class="task-date"><strong>07</strong><small>JUN</small></span><span class="task-copy"><strong data-i18n="irrigationCheck">Check irrigation</strong><small data-i18n="tomorrowMorning">Tomorrow · Morning</small></span>
+                                <span
+                                    class="task-check"><i data-lucide="check"></i></span>
+                            </div>
+                            <button class="panel-link" data-view="guide"><span data-i18n="viewCropGuide">View crop guide</span><i data-lucide="arrow-right"></i></button>
+                        </aside>
+                    </div>
+                </section>
+
+                <section class="view secondary-view" id="historyView">
+                    <div class="secondary-inner">
+                        <div class="page-kicker"><i data-lucide="clock-3"></i><span data-i18n="yourConversations">YOUR CONVERSATIONS</span></div>
+                        <h1 data-i18n="historyTitle">Chat history</h1>
+                        <p class="secondary-lead" data-i18n="historyLead">Pick up where you left off with your farm.</p>
+                        <div class="history-page-list">
+                            <button class="history-page-item" data-chat="onion"><span class="list-icon green"><i data-lucide="leaf"></i></span><span><strong>Onion leaf spots</strong><small>Discussed possible thrips damage · Today, 10:42 AM</small></span><i data-lucide="arrow-up-right"></i></button>
+                            <button class="history-page-item" data-chat="watering"><span class="list-icon blue"><i data-lucide="droplets"></i></span><span><strong>Drip irrigation timing</strong><small>Watering schedule for red onion · Yesterday</small></span><i data-lucide="arrow-up-right"></i></button>
+                            <button class="history-page-item" data-chat="market"><span class="list-icon yellow"><i data-lucide="chart-no-axes-column-increasing"></i></span><span><strong>Market price outlook</strong><small>Nashik APMC prices and harvest timing · Monday</small></span><i data-lucide="arrow-up-right"></i></button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="view secondary-view" id="guideView">
+                    <div class="secondary-inner guide-inner">
+                        <div class="page-kicker"><i data-lucide="book-open"></i><span data-i18n="fieldNotes">FIELD NOTES</span></div>
+                        <h1 data-i18n="guideTitle">Crop guide</h1>
+                        <p class="secondary-lead" data-i18n="guideLead">Practical guidance for the crop growing in your field.</p>
+                        <div class="guide-feature">
+                            <div class="guide-feature-image"><img src="https://images.unsplash.com/photo-1592841200221-a6898f307baa?auto=format&fit=crop&w=900&q=85" alt="Freshly harvested red onions"></div>
+                            <div class="guide-feature-copy"><span class="guide-tag"><i data-lucide="sprout"></i><span data-i18n="yourCurrentCrop">YOUR CURRENT CROP</span></span>
+                                <h2 data-i18n="onionGuideTitle">Growing red onion</h2>
+                                <p data-i18n="onionGuideCopy">A stage-by-stage companion for healthy bulbs, mindful irrigation, and a well-timed harvest.</p><button class="solid-action" id="startOnionChat"><span data-i18n="askAboutOnion">Ask about my onions</span><i data-lucide="arrow-up-right"></i></button></div>
+                        </div>
+                        <div class="guide-section-head">
+                            <h2 data-i18n="thisWeek">This week in the field</h2><span data-i18n="weekThree">WEEK 3 OF GROWTH</span></div>
+                        <div class="guide-cards">
+                            <article class="guide-card"><span class="guide-card-icon green"><i data-lucide="droplets"></i></span><span class="eyebrow" data-i18n="water">WATER</span>
+                                <h3 data-i18n="wateringTitle">Keep moisture steady</h3>
+                                <p data-i18n="wateringCopy">Check soil before irrigating. Onion roots prefer even moisture, not standing water.</p>
+                            </article>
+                            <article class="guide-card"><span class="guide-card-icon yellow"><i data-lucide="scan-eye"></i></span><span class="eyebrow" data-i18n="inspect">INSPECT</span>
+                                <h3 data-i18n="inspectTitle">Look closely at leaves</h3>
+                                <p data-i18n="inspectCopy">Check leaf folds for silvery streaks or tiny insects, especially on warm days.</p>
+                            </article>
+                            <article class="guide-card"><span class="guide-card-icon blue"><i data-lucide="cloud-sun"></i></span><span class="eyebrow" data-i18n="weatherLabel">WEATHER</span>
+                                <h3 data-i18n="weatherTitle">Watch for showers</h3>
+                                <p data-i18n="weatherCopy">Rain is possible tomorrow. Recheck the forecast before your next irrigation.</p>
+                            </article>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="view secondary-view" id="diseaseView">
+                    <div class="secondary-inner disease-inner">
+                        <div class="page-kicker"><i data-lucide="scan-line"></i><span data-i18n="cropHealth">CROP HEALTH</span></div>
+                        <h1 data-i18n="diseaseTitle">Let's take a closer look.</h1>
+                        <p class="secondary-lead" data-i18n="diseaseLead">Share a clear photo of the affected plant. I’ll help you consider what to check next.</p>
+                        <div class="diagnosis-layout">
+                            <div class="diagnosis-main"><label class="drop-zone" id="dropZone" for="diseaseInput"><span class="upload-illustration"><i data-lucide="image-plus"></i><span class="upload-spark"><i data-lucide="sparkles"></i></span></span><strong data-i18n="dropTitle">Add a crop photo</strong><span data-i18n="dropCopy">Take a close-up in good natural light, or choose one from your device.</span><span class="browse-button"><i data-lucide="upload"></i><span data-i18n="chooseImage">Choose an image</span></span><small data-i18n="fileTypes">JPG, PNG or WEBP · Up to 10 MB</small></label>
+                                <input
+                                    type="file" id="diseaseInput" accept="image/*" hidden>
+                                    <div class="diagnosis-preview" id="diagnosisPreview" hidden><img id="diagnosisImage" alt="Uploaded crop for review">
+                                        <div class="preview-info">
+                                            <div><strong id="diagnosisFilename">Crop image</strong><small data-i18n="imageReady">Image ready for review</small></div><button class="icon-button small-icon" id="clearDiagnosis" aria-label="Remove image"><i data-lucide="x"></i></button></div>
+                                        <button
+                                            class="solid-action full-action" id="reviewImage"><i data-lucide="scan-search"></i><span data-i18n="reviewImage">Review this image</span><i data-lucide="arrow-right"></i></button>
+                                    </div>
+                                    <div class="demo-notice"><i data-lucide="info"></i><span data-i18n="demoNotice">Prototype preview: image review is visual only. Connect an agricultural diagnosis service for real analysis.</span></div>
+                            </div>
+                            <aside class="diagnosis-tips"><span class="eyebrow" data-i18n="photoTips">TIPS FOR A USEFUL PHOTO</span>
+                                <div class="tip-row"><span class="tip-number">01</span><span data-i18n="tipOne">Photograph the affected leaf or fruit up close.</span></div>
+                                <div class="tip-row"><span class="tip-number">02</span><span data-i18n="tipTwo">Use natural light and keep the image in focus.</span></div>
+                                <div class="tip-row"><span class="tip-number">03</span><span data-i18n="tipThree">Include a healthy part of the plant for comparison.</span></div>
+                                <div class="tip-note"><i data-lucide="message-circle-heart"></i>
+                                    <p data-i18n="tipNote">A photo is a helpful clue, but local conditions matter. When in doubt, ask your local agriculture officer.</p>
+                                </div>
+                            </aside>
+                        </div>
+                    </div>
+                </section>
+            </main>
+            <div class="mobile-bottom-nav"><button data-view="chat" class="active"><i data-lucide="message-circle"></i><span data-i18n="ask">Ask</span></button><button data-view="guide"><i data-lucide="book-open"></i><span data-i18n="guideShort">Guide</span></button><button data-view="disease"><i data-lucide="scan-line"></i><span data-i18n="photo">Photo</span></button>
+                <button
+                    data-view="history"><i data-lucide="clock-3"></i><span data-i18n="historyShort">History</span></button>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
