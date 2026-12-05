@@ -1,0 +1,8 @@
+/.git/
+/.dev.vars*
+/.env*
+/.assetsignore
+/README.md
+/functions/
+/worker.js
+/wrangler.jsonc

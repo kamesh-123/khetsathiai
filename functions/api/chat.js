@@ -1,7 +1,7 @@
 const MODEL_ID = '@cf/google/gemma-4-26b-a4b-it';
 const LANGUAGE_NAMES = { en: 'English', hi: 'Hindi', mr: 'Marathi' };
-const MAX_BODY_LENGTH = 4 _000_000;
-const MAX_IMAGE_LENGTH = 3 _500_000;
+const MAX_BODY_LENGTH = 4000000;
+const MAX_IMAGE_LENGTH = 3500000;
 
 function jsonResponse(body, status = 200) {
     return Response.json(body, {
@@ -81,7 +81,7 @@ export async function onRequestPost({ request, env }) {
             temperature: 0.25,
             chat_template_kwargs: { enable_thinking: false }
         });
-        const reply = result ? .choices ? .[0] ? .message ? .content;
+        const reply = result && result.choices && result.choices[0] && result.choices[0].message && result.choices[0].message.content;
         if (typeof reply !== 'string' || !reply.trim()) {
             return jsonResponse({ error: 'The assistant could not create a reply. Please try again.' }, 502);
         }
