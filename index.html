@@ -5,21 +5,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f6f7f0">
-    <title>KhetSathi | Farming Assistant</title>
+    <title>KhetSathi | AI Crop Advisor for Farmers</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="app.js" defer></script>
+    <script src="auth.js" defer></script>
 </head>
 
 <body>
+    <a class="skip-link" href="#mainContent">Skip to main content</a>
     <div class="app-shell">
         <aside class="sidebar" id="sidebar">
             <div class="brand-row">
                 <div class="brand-mark"><i data-lucide="sprout"></i></div>
-                <div class="brand-name">khet<span>sathi</span><small>FARMING ASSISTANT</small></div>
+                <div class="brand-name">khet<span>sathi</span><small>AI FOR INDIAN FARMERS</small></div>
                 <button class="icon-button mobile-close" id="closeSidebar" aria-label="Close navigation"><i data-lucide="x"></i></button>
             </div>
 
@@ -29,6 +32,19 @@
                 <button class="nav-item" data-view="history"><i data-lucide="clock-3"></i><span data-i18n="chatHistory">Chat History</span></button>
                 <button class="nav-item" data-view="guide"><i data-lucide="book-open"></i><span data-i18n="cropGuide">Crop Guide</span></button>
                 <button class="nav-item" data-view="disease"><i data-lucide="scan-line"></i><span data-i18n="diseaseDetection">Disease Detection</span><span class="nav-new">AI</span></button>
+                <button class="nav-item" data-view="emergency"><i data-lucide="shield-alert"></i><span data-i18n="emergencyGuide">Emergency Guide</span></button>
+                <button class="nav-item" data-view="calendar"><i data-lucide="calendar-days"></i><span data-i18n="cropCalendar">Crop Calendar</span></button>
+                <button class="nav-item" data-view="market"><i data-lucide="chart-no-axes-column-increasing"></i><span data-i18n="marketPrices">Market Prices</span></button>
+                <button class="nav-item" data-view="fields"><i data-lucide="map"></i><span data-i18n="fieldProfiles">Field Profiles</span></button>
+                <button class="nav-item" data-view="costs"><i data-lucide="calculator"></i><span data-i18n="inputCostPlanner">Input-Cost Planner</span></button>
+                <button class="nav-item" data-view="yield"><i data-lucide="chart-spline"></i><span data-i18n="yieldProfitTracker">Yield &amp; Profit Tracker</span></button>
+                <button class="nav-item" data-view="schemes"><i data-lucide="landmark"></i><span data-i18n="governmentSchemes">Government Schemes</span></button>
+                <button class="nav-item" data-view="community"><i data-lucide="messages-square"></i><span data-i18n="communityReports">Community Reports</span></button>
+                <button class="nav-item" data-view="sync"><i data-lucide="cloud-cog"></i><span data-i18n="accountAndSync">Account &amp; Sync</span></button>
+                <button class="nav-item" data-view="admin"><i data-lucide="gauge"></i><span data-i18n="adminDashboard">Admin Dashboard</span></button>
+                <button class="nav-item" data-view="alerts"><i data-lucide="cloud-lightning"></i><span data-i18n="weatherAlerts">Weather Alerts</span></button>
+                <button class="nav-item" data-view="expert"><i data-lucide="user-round-check"></i><span data-i18n="expertConsultation">Expert Consultation</span></button>
+                <button class="nav-item" data-view="plans"><i data-lucide="badge-indian-rupee"></i><span data-i18n="plansLabel">Plans &amp; Pilot</span></button>
             </nav>
 
             <div class="sidebar-divider"></div>
@@ -41,11 +57,21 @@
 
             <div class="sidebar-bottom">
                 <div class="field-status"><span class="status-pulse"></span><span data-i18n="fieldStatus">Your field is looking good</span><i data-lucide="arrow-up-right"></i></div>
-                <button class="profile-button">
-          <span class="avatar">RP</span>
-          <span class="profile-copy"><strong>Ramesh Patil</strong><small data-i18n="farmer">Farmer · Nashik</small></span>
-          <i data-lucide="chevron-down"></i>
-        </button>
+                <div class="account-panel">
+                    <div id="signedOutAccount">
+                        <p class="account-prompt">Sign in to your account</p>
+                        <div class="account-actions">
+                            <button class="solid-action" id="openSignup" type="button">Sign up</button>
+                            <button class="outline-action" id="openLogin" type="button">Log in</button>
+                        </div>
+                    </div>
+                    <div class="account-user" id="signedInAccount" hidden>
+                        <span class="avatar" id="authAvatar">F</span>
+                        <span class="account-email" id="authEmail"></span>
+                        <button class="outline-action" id="signOutButton" type="button">Sign out</button>
+                    </div>
+                    <p class="account-status" id="authAvailability" role="status">Saved app data stays on this device.</p>
+                </div>
             </div>
         </aside>
 
@@ -53,36 +79,51 @@
         <div class="main-area">
             <header class="topbar">
                 <div class="topbar-left">
-                    <button class="icon-button menu-button" id="menuToggle" aria-label="Open navigation"><i data-lucide="panel-left"></i></button>
+                    <button class="icon-button menu-button" id="menuToggle" aria-label="Open navigation" title="Open navigation"><i data-lucide="panel-left"></i></button>
                     <div class="breadcrumb"><span data-i18n="workspace">Workspace</span><i data-lucide="chevron-right"></i><strong id="pageTitle" data-i18n="newChat">New Chat</strong></div>
                 </div>
                 <div class="topbar-right">
-                    <div class="location-chip"><i data-lucide="map-pin"></i><span>Nashik, Maharashtra</span><span class="live-dot"></span></div>
+                    <button class="location-chip" id="locationButton" type="button" title="Use your current location to show a nearby village or area. Coordinates are sent to OpenStreetMap for the place-name lookup."><i data-lucide="map-pin"></i><span id="locationText" role="status" aria-live="polite">Use current location</span><span class="live-dot"></span></button>
+                    <a class="location-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" aria-label="Place names © OpenStreetMap contributors" title="Place names © OpenStreetMap contributors"><span class="attribution-full">© OpenStreetMap contributors</span><span class="attribution-short" aria-hidden="true">© OSM</span></a>
                     <span class="topbar-divider"></span>
                     <label class="language-control" aria-label="Choose language"><i data-lucide="languages"></i>
-            <select id="languageSelect"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
+            <select id="languageSelect">
+              <option value="en">English</option>
+              <option value="hi">हिन्दी</option>
+              <option value="mr">मराठी</option>
+              <option value="bn">বাংলা</option>
+              <option value="gu">ગુજરાતી</option>
+              <option value="kn">ಕನ್ನಡ</option>
+              <option value="ml">മലയാളം</option>
+              <option value="or">ଓଡ଼ିଆ</option>
+              <option value="pa">ਪੰਜਾਬੀ</option>
+              <option value="ta">தமிழ்</option>
+              <option value="te">తెలుగు</option>
+              <option value="ur">اردو</option>
+              <option value="as">অসমীয়া</option>
+            </select>
             <i data-lucide="chevron-down"></i>
           </label>
                 </div>
             </header>
 
-            <main class="main-content">
+            <main class="main-content" id="mainContent" tabindex="-1">
                 <section class="view active" id="chatView">
                     <div class="chat-layout">
                         <div class="conversation-column">
                             <div class="welcome-state" id="welcomeState">
-                                <div class="season-line"><span class="season-dot"></span><span data-i18n="season">KHARIF SEASON · WEEK 3</span><span class="season-divider"></span><span data-i18n="farmName">PATIL FARM</span></div>
+                                <div class="season-line"><span class="season-dot"></span><span data-i18n="season">CROP ADVISORY · INDIA</span><span class="season-divider"></span><span id="farmLocationLabel" data-i18n="farmName">YOUR FARM</span></div>
                                 <div class="welcome-title-wrap">
                                     <div class="greeting-mark"><i data-lucide="sun"></i></div>
-                                    <h1 data-i18n="greeting">Namaskar, Ramesh.<br><em>How can I help your farm today?</em></h1>
+                                    <h1 data-i18n="greeting">Namaskar.<br><em>How can I help your farm today?</em></h1>
                                 </div>
                                 <p class="welcome-copy" data-i18n="welcomeCopy">Your fields have a lot going on. Ask me anything about your crops, weather, or next steps.</p>
                                 <div class="prompt-label" data-i18n="suggestions">A FEW THINGS WE CAN FIGURE OUT</div>
                                 <div class="prompt-grid">
-                                    <button class="prompt-card" data-prompt="What should I check on my onion crop this week?"><span class="prompt-icon green"><i data-lucide="leaf"></i></span><span data-i18n="promptOnion">Check my onion crop</span><i data-lucide="arrow-up-right"></i></button>
-                                    <button class="prompt-card" data-prompt="Is rain expected in Nashik this week, and should I irrigate?"><span class="prompt-icon blue"><i data-lucide="cloud-sun"></i></span><span data-i18n="promptWeather">Plan around this week's weather</span><i data-lucide="arrow-up-right"></i></button>
-                                    <button class="prompt-card" data-prompt="How can I spot early signs of thrips on onion leaves?"><span class="prompt-icon yellow"><i data-lucide="scan-eye"></i></span><span data-i18n="promptPests">Identify early pest signs</span><i data-lucide="arrow-up-right"></i></button>
-                                    <button class="prompt-card" data-prompt="What should I do before the next fertilizer application?"><span class="prompt-icon rose"><i data-lucide="calendar-days"></i></span><span data-i18n="promptPlan">Plan my next field task</span><i data-lucide="arrow-up-right"></i></button>
+                                    <button class="prompt-card" data-prompt="Help me check the health of my crop. Ask me for the crop, variety, growth stage, district, and what I have observed before suggesting practical next steps."><span class="prompt-icon green"><i data-lucide="leaf"></i></span><span data-i18n="promptOnion">Get a crop check-up</span><i data-lucide="arrow-up-right"></i></button>
+                                    <button class="prompt-card" data-prompt="Is rain expected in my area this week, and should I irrigate?"><span class="prompt-icon blue"><i data-lucide="cloud-sun"></i></span><span data-i18n="promptWeather">Plan around this week's weather</span><i data-lucide="arrow-up-right"></i></button>
+                                    <button class="prompt-card" data-prompt="Help me identify what may be affecting my crop and suggest safe first steps using integrated pest management. Ask for crop, district, growth stage, symptoms, affected area, recent weather, and products already used. Do not assume a diagnosis or invent pesticide brands, doses, or mixing instructions."><span class="prompt-icon yellow"><i data-lucide="scan-eye"></i></span><span data-i18n="promptPests">Pest and pesticide guidance</span><i data-lucide="arrow-up-right"></i></button>
+                                    <button class="prompt-card" data-prompt="Help me plan crop nutrition and suggest what to check before applying fertilizer. Ask for crop, district, growth stage, acreage, soil type, soil-test results, previous applications, irrigation, and deficiency signs. Give general soil-health guidance, but do not invent fertilizer brands or application rates."><span class="prompt-icon rose"><i data-lucide="calendar-days"></i></span><span data-i18n="promptPlan">Fertilizer and crop nutrition</span><i data-lucide="arrow-up-right"></i></button>
                                 </div>
                             </div>
 
@@ -96,11 +137,12 @@
                                         <div class="composer-tools">
                                             <button class="tool-button" id="uploadButton"><i data-lucide="image-plus"></i><span data-i18n="addPhoto">Add a photo</span></button>
                                             <span class="tool-divider"></span>
-                                            <button class="tool-button voice-button" id="voiceButton"><i data-lucide="mic"></i><span data-i18n="voice">Voice</span></button>
+                                            <button class="tool-button voice-button" id="voiceButton" type="button" aria-pressed="false" aria-label="Speak your question"><i data-lucide="mic"></i><span data-i18n="voice">Voice</span></button>
                                         </div>
                                         <button class="send-button" id="sendButton" aria-label="Send message"><i data-lucide="arrow-up"></i></button>
                                     </div>
                                 </div>
+                                <div id="voiceStatus" class="voice-status" role="status" aria-live="polite"></div>
                                 <input type="file" id="imageInput" accept="image/*" hidden>
                                 <div class="composer-footnote"><i data-lucide="shield-check"></i><span data-i18n="privacyNote">Your farm details stay private. Advice is a guide, not a substitute for local expertise.</span></div>
                             </div>
@@ -111,7 +153,7 @@
                                 <div><span class="eyebrow" data-i18n="yourFarm">YOUR FARM</span>
                                     <h2 data-i18n="fieldSnapshot">Field snapshot</h2>
                                 </div><button class="icon-button small-icon" aria-label="More field options"><i data-lucide="ellipsis"></i></button></div>
-                            <div class="farm-photo"><img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=85" alt="Green agricultural fields in the Nashik countryside"><span class="photo-caption"><i data-lucide="map-pin"></i> Deolali, Nashik</span>
+                            <div class="farm-photo"><img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=85" alt="Green agricultural fields"><span class="photo-caption"><i data-lucide="map-pin"></i> <span id="farmPhotoLocation">Location not set</span></span>
                                 <button
                                     class="photo-expand" aria-label="View field"><i data-lucide="expand"></i></button>
                             </div>
@@ -133,10 +175,10 @@
                             <div class="panel-divider"></div>
                             <div class="weather-row">
                                 <div class="weather-symbol"><i data-lucide="cloud-sun"></i></div>
-                                <div class="weather-copy"><strong>28°<small>C</small></strong><span data-i18n="partlyCloudy">Partly cloudy</span></div>
-                                <div class="weather-meta"><span><i data-lucide="droplets"></i> 62%</span><span><i data-lucide="wind"></i> 8 km/h</span></div>
+                            <div class="weather-copy"><strong id="weatherTemperature">28°<small>C</small></strong><span id="weatherCondition" data-i18n="partlyCloudy">Partly cloudy</span></div>
+                            <div class="weather-meta"><span><i data-lucide="droplets"></i><b id="weatherHumidity">62%</b></span><span><i data-lucide="wind"></i><b id="weatherWind">8 km/h</b></span></div>
                             </div>
-                            <div class="weather-note"><i data-lucide="cloud-drizzle"></i><span data-i18n="rainNote">Light showers possible tomorrow afternoon</span><i data-lucide="arrow-up-right"></i></div>
+                            <div class="weather-note"><i data-lucide="cloud-drizzle"></i><span id="weatherNote" data-i18n="rainNote">Light showers possible tomorrow afternoon</span><i data-lucide="arrow-up-right"></i></div>
                             <div class="panel-divider"></div>
                             <div class="next-task-head">
                                 <div><span class="eyebrow" data-i18n="comingUp">COMING UP</span>
@@ -191,6 +233,23 @@
                                 <p data-i18n="weatherCopy">Rain is possible tomorrow. Recheck the forecast before your next irrigation.</p>
                             </article>
                         </div>
+                        <div class="india-crops-section">
+                            <div class="india-crops-head">
+                                <div>
+                                    <span class="eyebrow">CROPS GROWN IN INDIA</span>
+                                    <h2>Browse the complete crop guide</h2>
+                                </div>
+                                <span id="cropCount" class="crop-count"></span>
+                            </div>
+                            <div class="crop-browser">
+                                <label class="crop-search">
+                                    <i data-lucide="search"></i>
+                                    <input id="cropSearch" type="search" placeholder="Search crop or category..." aria-label="Search crops">
+                                </label>
+                                <div id="cropCategories" class="crop-categories" aria-label="Crop categories"></div>
+                                <div id="cropCatalog" class="crop-catalog"></div>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
@@ -206,10 +265,22 @@
                                     <div class="diagnosis-preview" id="diagnosisPreview" hidden><img id="diagnosisImage" alt="Uploaded crop for review">
                                         <div class="preview-info">
                                             <div><strong id="diagnosisFilename">Crop image</strong><small data-i18n="imageReady">Image ready for review</small></div><button class="icon-button small-icon" id="clearDiagnosis" aria-label="Remove image"><i data-lucide="x"></i></button></div>
+                                        <div class="diagnosis-case-form">
+                                            <div class="diagnosis-case-heading">
+                                                <strong data-i18n="diagnosisFormTitle">Add details to guide the review</strong>
+                                                <small data-i18n="diagnosisFormPrivacy">Details and photo are sent to the AI service only when you choose Review.</small>
+                                            </div>
+                                            <div class="diagnosis-case-grid">
+                                                <label><span data-i18n="diagnosisCrop">Crop</span><input id="diagnosisCrop" maxlength="60" data-i18n-placeholder="diagnosisCropPlaceholder" placeholder="e.g. tomato"></label>
+                                                <label><span data-i18n="diagnosisStage">Growth stage</span><input id="diagnosisStage" maxlength="80" data-i18n-placeholder="diagnosisStagePlaceholder" placeholder="e.g. flowering"></label>
+                                                <label class="diagnosis-area-field"><span data-i18n="diagnosisArea">Approximate affected area</span><input id="diagnosisArea" maxlength="100" data-i18n-placeholder="diagnosisAreaPlaceholder" placeholder="e.g. 3 plants or 10% of field"></label>
+                                            </div>
+                                            <label class="diagnosis-symptom-field"><span data-i18n="diagnosisSymptoms">Symptoms observed</span><textarea id="diagnosisSymptoms" rows="3" maxlength="600" required data-i18n-placeholder="diagnosisSymptomsPlaceholder" placeholder="Describe what changed and when it started."></textarea></label>
+                                        </div>
                                         <button
                                             class="solid-action full-action" id="reviewImage"><i data-lucide="scan-search"></i><span data-i18n="reviewImage">Review this image</span><i data-lucide="arrow-right"></i></button>
                                     </div>
-                                    <div class="demo-notice"><i data-lucide="info"></i><span data-i18n="demoNotice">Prototype preview: image review is visual only. Connect an agricultural diagnosis service for real analysis.</span></div>
+                                    <div class="demo-notice"><i data-lucide="info"></i><span data-i18n="demoNotice">AI can point out visual clues, but cannot confirm a disease. Verify concerns with a local agriculture officer.</span></div>
                             </div>
                             <aside class="diagnosis-tips"><span class="eyebrow" data-i18n="photoTips">TIPS FOR A USEFUL PHOTO</span>
                                 <div class="tip-row"><span class="tip-number">01</span><span data-i18n="tipOne">Photograph the affected leaf or fruit up close.</span></div>
@@ -220,15 +291,489 @@
                                 </div>
                             </aside>
                         </div>
+                        <section class="diagnosis-history" aria-labelledby="diagnosisHistoryTitle">
+                            <div class="diagnosis-history-heading">
+                                <div><span class="eyebrow" data-i18n="diagnosisHistoryEyebrow">ON THIS DEVICE</span><h2 id="diagnosisHistoryTitle" data-i18n="diagnosisHistoryTitle">Recent diagnosis cases</h2><p data-i18n="diagnosisHistoryCopy">Your last five cases, with reduced-size photos, stay in this browser.</p></div>
+                                <button class="outline-action" id="clearDiagnosisHistory" type="button" data-i18n="clearDiagnosisHistory">Clear history</button>
+                            </div>
+                            <div class="diagnosis-history-list" id="diagnosisHistoryList"></div>
+                            <p class="diagnosis-history-status" id="diagnosisHistoryStatus" role="status" aria-live="polite"></p>
+                        </section>
+                    </div>
+                </section>
+                <section class="view secondary-view" id="emergencyView">
+                    <div class="secondary-inner emergency-inner">
+                        <div class="page-kicker"><i data-lucide="shield-alert"></i><span data-i18n="offlineSafety">OFFLINE SAFETY</span></div>
+                        <h1 data-i18n="emergencyTitle">Emergency crop guide</h1>
+                        <p class="secondary-lead" data-i18n="emergencyLead">Use these basic checks when the internet or AI assistant is unavailable. This is not a substitute for emergency or agricultural expertise.</p>
+                        <div class="offline-status" id="offlineStatus"><i data-lucide="wifi-off"></i><span>Checking connection...</span></div>
+                        <div class="emergency-controls">
+                            <label class="emergency-search">
+                                <i data-lucide="search"></i>
+                                <input id="emergencySearch" type="search" placeholder="Search heavy rain, pesticide, heat, animal, or flood..." aria-label="Search emergency guide">
+                            </label>
+                            <div id="emergencyCategories" class="emergency-categories"></div>
+                        </div>
+                        <div id="emergencyCatalog" class="emergency-catalog"></div>
+                    </div>
+                </section>
+                <section class="view secondary-view" id="calendarView">
+                    <div class="secondary-inner calendar-inner">
+                        <div class="page-kicker"><i data-lucide="calendar-days"></i><span data-i18n="farmPlanning">FARM PLANNING</span></div>
+                        <h1 data-i18n="cropCalendar">Crop Calendar</h1>
+                        <p class="secondary-lead" data-i18n="calendarLead">Plan sowing, irrigation, field checks, and harvest. Dates are general guidance and should be adjusted for local rainfall and official recommendations.</p>
+                        <div class="calendar-controls">
+                            <label><span data-i18n="stateLabel">State</span><select id="calendarState">
+                                <option>Maharashtra</option><option>Gujarat</option><option>Madhya Pradesh</option><option>Rajasthan</option>
+                                <option>Punjab</option><option>Haryana</option><option>Uttar Pradesh</option><option>Bihar</option>
+                                <option>Karnataka</option><option>Telangana</option><option>Andhra Pradesh</option><option>Tamil Nadu</option>
+                                <option>Kerala</option><option>West Bengal</option><option>Odisha</option><option>Assam</option>
+                            </select></label>
+                            <label><span data-i18n="cropLabel">Crop</span><select id="calendarCrop">
+                                <option value="Rice">Rice</option><option value="Wheat">Wheat</option><option value="Maize">Maize</option>
+                                <option value="Cotton">Cotton</option><option value="Sugarcane">Sugarcane</option><option value="Soybean">Soybean</option>
+                                <option value="Groundnut">Groundnut</option><option value="Chickpea">Chickpea</option><option value="Onion">Onion</option>
+                            </select></label>
+                            <label><span data-i18n="seasonLabel">Season</span><select id="calendarSeason">
+                                <option value="Kharif">Kharif</option><option value="Rabi">Rabi</option><option value="Zaid">Zaid</option>
+                            </select></label>
+                        </div>
+                        <div class="calendar-summary" id="calendarSummary"></div>
+                        <div class="calendar-timeline" id="calendarTimeline"></div>
+                        <div class="calendar-reminders">
+                            <div><span class="eyebrow" data-i18n="savedReminders">SAVED REMINDERS</span><h2 data-i18n="reminderTitle">Your field tasks</h2></div>
+                            <button class="solid-action" id="saveCalendarReminder" type="button"><i data-lucide="bell-plus"></i><span data-i18n="saveReminder">Save selected plan</span></button>
+                        </div>
+                        <div id="calendarReminderList" class="calendar-reminder-list"></div>
+                    </div>
+                </section>
+                <section class="view secondary-view" id="marketView">
+                    <div class="secondary-inner market-inner">
+                        <div class="page-kicker"><i data-lucide="chart-no-axes-column-increasing"></i><span data-i18n="marketOverview">MANDI MARKET</span></div>
+                        <h1 data-i18n="marketPrices">Market Prices</h1>
+                        <p class="secondary-lead" data-i18n="marketLead">Compare modal, minimum, and maximum mandi prices. Always verify the latest rate with the local APMC before selling.</p>
+                        <div class="market-controls">
+                            <label><span data-i18n="marketState">State</span><select id="marketState">
+                                <option>Maharashtra</option><option>Karnataka</option><option>Gujarat</option><option>Rajasthan</option>
+                                <option>Punjab</option><option>Haryana</option><option>Uttar Pradesh</option><option>Madhya Pradesh</option>
+                                <option>Tamil Nadu</option><option>Telangana</option><option>Andhra Pradesh</option><option>West Bengal</option>
+                            </select></label>
+                            <label><span data-i18n="marketDistrict">District</span><select id="marketDistrict">
+                                <option>Nashik</option><option>Pune</option><option>Nagpur</option><option>Ahmednagar</option>
+                                <option>Lasalgaon</option><option>Solapur</option><option>Kolhapur</option>
+                            </select></label>
+                            <label><span data-i18n="marketCommodity">Commodity</span><select id="marketCommodity">
+                                <option value="All">All crops</option><option>Onion</option><option>Wheat</option><option>Rice</option>
+                                <option>Tomato</option><option>Potato</option><option>Maize</option><option>Chickpea</option>
+                                <option>Groundnut</option><option>Soybean</option><option>Cotton</option><option>Banana</option>
+                            </select></label>
+                            <button class="solid-action market-refresh" id="refreshMarketPrices" type="button"><i data-lucide="refresh-cw"></i><span data-i18n="refreshPrices">Refresh</span></button>
+                        </div>
+                        <div class="market-status" id="marketStatus">
+                            <i data-lucide="database"></i>
+                            <span>Reference prices — verify before selling</span>
+                        </div>
+                        <div class="market-summary" id="marketSummary"></div>
+                        <div class="market-table-wrap">
+                            <table class="market-table">
+                                <thead><tr><th data-i18n="marketCrop">Crop</th><th data-i18n="marketMarket">Market</th><th data-i18n="marketArrivals">Arrivals</th><th data-i18n="marketModal">Modal</th><th data-i18n="marketRange">Range</th></tr></thead>
+                                <tbody id="marketTableBody"></tbody>
+                            </table>
+                        </div>
+                        <section class="sale-planner" aria-labelledby="salePlannerTitle">
+                            <div class="sale-planner-heading">
+                                <span class="eyebrow" data-i18n="salePlannerKicker">SELLING DECISION</span>
+                                <h2 id="salePlannerTitle" data-i18n="salePlannerTitle">Compare your estimated net sale proceeds</h2>
+                                <p data-i18n="salePlannerLead">Enter your quantity, costs and any actual buyer offer. Estimates use the price records above unless you enter a current offer.</p>
+                            </div>
+                            <div class="sale-planner-inputs">
+                                <label><span data-i18n="saleQuantityLabel">Quantity to sell (quintal)</span><input id="saleQuantity" type="number" min="0.01" step="0.01" value="10" inputmode="decimal"></label>
+                                <label><span data-i18n="saleOtherCostsLabel">Other costs (total ₹)</span><input id="saleOtherCosts" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
+                            </div>
+                            <p class="sale-planner-hint" data-i18n="salePlannerHint">Enter transport and mandi costs separately for each mandi. “Actual offer” lets you compare a buyer’s quote; leave it blank to estimate from the listed modal price.</p>
+                            <div class="market-table-wrap sale-comparison-wrap">
+                                <table class="market-table sale-comparison-table">
+                                    <thead><tr><th data-i18n="saleColumnMandi">Mandi</th><th data-i18n="saleColumnModal">Listed modal / quintal</th><th data-i18n="saleColumnOffer">Actual offer / quintal</th><th data-i18n="saleColumnTransport">Transport / quintal</th><th data-i18n="saleColumnFees">Mandi fees / quintal</th><th data-i18n="saleColumnNet">Estimated net proceeds</th></tr></thead>
+                                    <tbody id="saleComparisonRows"></tbody>
+                                </table>
+                            </div>
+                            <div class="sale-result-summary" id="saleResultSummary" aria-live="polite"></div>
+                            <div class="sale-planner-actions">
+                                <button class="solid-action" id="saveSalePlan" type="button"><i data-lucide="save"></i><span data-i18n="saleSaveButton">Save this comparison</span></button>
+                            </div>
+                            <p class="sale-planner-status" id="salePlannerStatus" role="status" aria-live="polite"></p>
+                            <div class="saved-sale-plans">
+                                <h3 data-i18n="saleSavedTitle">Saved sale comparisons on this device</h3>
+                                <div id="savedSalePlans"></div>
+                            </div>
+                            <p class="sale-disclaimer" data-i18n="saleDisclaimer">Planning estimate only—not a price guarantee or recommendation to sell. Prices can be stale or vary by quality, grade, fees and timing. Confirm today’s buyer quote and all deductions with the mandi before committing.</p>
+                        </section>
+                    </div>
+                </section>
+                <section class="view secondary-view" id="fieldsView">
+                    <div class="secondary-inner fields-inner">
+                        <div class="page-kicker"><i data-lucide="map"></i><span data-i18n="fieldOverview">MY FIELDS</span></div>
+                        <h1 data-i18n="fieldProfiles">Field Profiles</h1>
+                        <p class="secondary-lead" data-i18n="fieldsLead">Keep separate details for each field and select a field before asking the assistant for advice.</p>
+                        <div class="field-profile-layout">
+                            <aside class="field-profile-list">
+                                <div class="field-list-head">
+                                    <div><span class="eyebrow" data-i18n="savedFields">SAVED FIELDS</span><h2 id="fieldCount">0 fields</h2></div>
+                                    <button class="icon-button small-icon" id="addFieldButton" type="button" aria-label="Add field"><i data-lucide="plus"></i></button>
+                                </div>
+                                <div id="fieldProfileCards" class="field-profile-cards"></div>
+                            </aside>
+                            <form class="field-profile-form" id="fieldProfileForm">
+                                <input type="hidden" id="fieldProfileId">
+                                <div class="field-form-head">
+                                    <div><span class="eyebrow" data-i18n="fieldDetails">FIELD DETAILS</span><h2 id="fieldFormTitle">Add a field</h2></div>
+                                    <button class="icon-button small-icon" id="resetFieldForm" type="button" aria-label="Clear field form"><i data-lucide="rotate-ccw"></i></button>
+                                </div>
+                                <div class="field-form-grid">
+                                    <label><span data-i18n="fieldName">Field name</span><input id="fieldName" required maxlength="60" placeholder="North plot"></label>
+                                    <label><span data-i18n="fieldArea">Area</span><div class="field-unit-input"><input id="fieldArea" required type="number" min="0.01" step="0.01" placeholder="0.8"><select id="fieldAreaUnit"><option>acre</option><option>hectare</option><option>bigha</option></select></div></label>
+                                    <label><span data-i18n="fieldCrop">Crop</span><select id="fieldCrop">
+                                        <option>Onion</option><option>Rice</option><option>Wheat</option><option>Maize</option><option>Cotton</option>
+                                        <option>Sugarcane</option><option>Soybean</option><option>Groundnut</option><option>Chickpea</option>
+                                        <option>Tomato</option><option>Potato</option><option>Banana</option><option>Other</option>
+                                    </select></label>
+                                    <label><span data-i18n="fieldVariety">Variety</span><input id="fieldVariety" maxlength="60" placeholder="Local variety"></label>
+                                    <label><span data-i18n="fieldSoil">Soil type</span><select id="fieldSoil">
+                                        <option>Black / cotton soil</option><option>Red soil</option><option>Alluvial soil</option>
+                                        <option>Sandy soil</option><option>Loamy soil</option><option>Clay soil</option><option>Other / unknown</option>
+                                    </select></label>
+                                    <label><span data-i18n="fieldIrrigation">Irrigation</span><select id="fieldIrrigation">
+                                        <option>Drip</option><option>Sprinkler</option><option>Flood / furrow</option>
+                                        <option>Rainfed</option><option>Canal</option><option>Well / borewell</option><option>Other</option>
+                                    </select></label>
+                                    <label><span data-i18n="fieldSowing">Sowing date</span><input id="fieldSowing" type="date"></label>
+                                    <label><span data-i18n="fieldLocation">Village / district</span><input id="fieldLocation" maxlength="100" placeholder="Village, district"></label>
+                                </div>
+                                <label class="field-notes-label"><span data-i18n="fieldNotesLabel">Field notes</span><textarea id="fieldNotes" rows="3" maxlength="500" placeholder="Soil-test result, slope, drainage, or previous crop"></textarea></label>
+                                <div class="field-form-actions">
+                                    <button class="outline-action" id="deleteFieldButton" type="button" hidden><i data-lucide="trash-2"></i><span data-i18n="deleteField">Delete</span></button>
+                                    <button class="solid-action" type="submit"><i data-lucide="save"></i><span data-i18n="saveField">Save field</span></button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+                <section class="view secondary-view" id="alertsView">
+                    <div class="secondary-inner alerts-inner">
+                        <div class="page-kicker"><i data-lucide="cloud-lightning"></i><span data-i18n="alertOverview">WEATHER WARNING</span></div>
+                        <h1 data-i18n="weatherAlerts">Weather Alerts</h1>
+                        <p class="secondary-lead" data-i18n="alertsLead">Review rain, heat, wind, thunderstorm, and frost risk near your selected location. Refresh data before making urgent field decisions.</p>
+                        <div class="alert-location-bar">
+                            <div><i data-lucide="map-pin"></i><span id="alertLocationName">Nashik, Maharashtra</span></div>
+                            <button class="solid-action" id="refreshWeatherAlerts" type="button"><i data-lucide="refresh-cw"></i><span data-i18n="refreshAlerts">Refresh alerts</span></button>
+                        </div>
+                        <div class="alert-preferences">
+                            <div>
+                                <span class="eyebrow" data-i18n="alertPreferences">ALERT TYPES</span>
+                                <h2 data-i18n="alertPreferenceTitle">Choose warnings to show</h2>
+                            </div>
+                            <div class="alert-toggle-grid">
+                                <label><input type="checkbox" data-alert-type="rain" checked><span>Rain</span></label>
+                                <label><input type="checkbox" data-alert-type="heat" checked><span>Heat</span></label>
+                                <label><input type="checkbox" data-alert-type="wind" checked><span>Wind</span></label>
+                                <label><input type="checkbox" data-alert-type="thunder" checked><span>Thunderstorm</span></label>
+                                <label><input type="checkbox" data-alert-type="frost" checked><span>Frost</span></label>
+                            </div>
+                        </div>
+                        <div class="active-alerts" id="activeAlerts"></div>
+                        <div class="forecast-alert-grid" id="forecastAlerts"></div>
+                    </div>
+                </section>
+                <section class="view secondary-view" id="adminView">
+                    <div class="secondary-inner admin-inner">
+                        <div class="page-kicker"><i data-lucide="gauge"></i><span data-i18n="adminOverview">LOCAL PILOT OVERVIEW</span></div>
+                        <h1 data-i18n="adminDashboard">Admin Dashboard</h1>
+                        <p class="secondary-lead" data-i18n="adminLead">View non-networked, device-local usage counts for the pilot. No farmer conversations or personal records are uploaded to this dashboard.</p>
+                        <div class="admin-metric-grid">
+                            <article><i data-lucide="map"></i><span data-i18n="adminFields">Saved fields</span><strong id="adminFieldCount">0</strong></article>
+                            <article><i data-lucide="calculator"></i><span data-i18n="adminCostPlans">Cost plans</span><strong id="adminCostCount">0</strong></article>
+                            <article><i data-lucide="chart-spline"></i><span data-i18n="adminYieldRecords">Yield records</span><strong id="adminYieldCount">0</strong></article>
+                            <article><i data-lucide="messages-square"></i><span data-i18n="adminCommunity">Community reports</span><strong id="adminCommunityCount">0</strong></article>
+                            <article><i data-lucide="scan-line"></i><span data-i18n="adminDiagnosis">Diagnosis cases</span><strong id="adminDiagnosisCount">0</strong></article>
+                            <article><i data-lucide="bell"></i><span data-i18n="adminReminders">Saved reminders</span><strong id="adminReminderCount">0</strong></article>
+                            <article><i data-lucide="handshake"></i><span>Pilot leads</span><strong id="adminPilotLeadCount">0</strong></article>
+                        </div>
+                        <div class="admin-note"><i data-lucide="shield-check"></i><div><strong data-i18n="adminPrivacyTitle">Private pilot metrics</strong><p data-i18n="adminPrivacyCopy">Counts are calculated in this browser and reset only if the stored records or browser data are cleared.</p></div></div>
+                        <div class="service-status-grid" aria-label="Service setup status">
+                            <article><span>AI advisory</span><strong id="adminAiStatus">Checking...</strong></article>
+                            <article><span>Official market API</span><strong id="adminMarketStatus">Checking...</strong></article>
+                            <article><span>Account service</span><strong id="adminAccountStatus">Checking...</strong></article>
+                            <button class="outline-action" id="refreshServiceStatus" type="button"><i data-lucide="refresh-cw"></i><span>Refresh setup status</span></button>
+                        </div>
+                    </div>
+                </section>
+                <section class="view secondary-view" id="syncView">
+                    <div class="secondary-inner sync-inner">
+                        <div class="page-kicker"><i data-lucide="cloud-cog"></i><span data-i18n="syncOverview">PRIVATE DEVICE BACKUP</span></div>
+                        <h1 data-i18n="accountAndSync">Account &amp; Sync</h1>
+                        <p class="secondary-lead" data-i18n="syncLead">Keep a local export of saved fields, plans, alerts, diagnosis history, and community observations. This prototype does not create an account or upload data to a cloud server.</p>
+                        <div class="sync-layout">
+                            <article class="sync-card"><span class="sync-icon"><i data-lucide="download"></i></span><div><strong data-i18n="syncExportTitle">Export data</strong><p data-i18n="syncExportCopy">Download a JSON backup file for this browser.</p></div><button class="solid-action" id="exportAppData" type="button"><i data-lucide="download"></i><span data-i18n="exportData">Export backup</span></button></article>
+                            <article class="sync-card"><span class="sync-icon"><i data-lucide="upload"></i></span><div><strong data-i18n="syncImportTitle">Restore data</strong><p data-i18n="syncImportCopy">Choose a previously exported KhetSathi backup.</p></div><button class="outline-action" id="importAppDataButton" type="button"><i data-lucide="upload"></i><span data-i18n="importData">Restore backup</span></button><input type="file" id="importAppDataInput" accept=".json,application/json" hidden></article>
+                            <article class="sync-card"><span class="sync-icon"><i data-lucide="trash-2"></i></span><div><strong data-i18n="syncClearTitle">Clear local app data</strong><p data-i18n="syncClearCopy">Remove saved plans and records from this device.</p></div><button class="outline-action danger-action" id="clearAppData" type="button"><i data-lucide="trash-2"></i><span data-i18n="clearAppData">Clear data</span></button></article>
+                        </div>
+                        <p class="sync-status" id="syncStatus" role="status" aria-live="polite"></p>
+                    </div>
+                </section>
+                <section class="view secondary-view" id="communityView">
+                    <div class="secondary-inner community-inner">
+                        <div class="page-kicker"><i data-lucide="messages-square"></i><span data-i18n="communityOverview">NEIGHBORHOOD FIELD WATCH</span></div>
+                        <h1 data-i18n="communityReports">Community Reports</h1>
+                        <p class="secondary-lead" data-i18n="communityLead">Share general, non-personal observations about pests, rainfall, or crop conditions. This first version keeps reports on this device and does not publish them publicly.</p>
+                        <div class="community-layout">
+                            <form class="community-form" id="communityReportForm">
+                                <div class="cost-form-heading"><div><span class="eyebrow" data-i18n="communityDetails">NEW REPORT</span><h2 data-i18n="communityFormTitle">Add a field observation</h2></div></div>
+                                <div class="community-field-grid">
+                                    <label><span data-i18n="communityType">Observation type</span><select id="communityType"><option value="pest">Pest or disease</option><option value="rain">Rainfall</option><option value="crop">Crop condition</option><option value="weather">Weather</option></select></label>
+                                    <label><span data-i18n="communityCrop">Crop</span><input id="communityCrop" maxlength="60" placeholder="Onion"></label>
+                                    <label><span data-i18n="communityPlace">Village / district</span><input id="communityPlace" maxlength="100" placeholder="Village, district"></label>
+                                </div>
+                                <label class="community-note-label"><span data-i18n="communityObservation">What did you observe?</span><textarea id="communityObservation" rows="4" maxlength="600" required placeholder="Describe the area, symptoms, or rainfall without personal details."></textarea></label>
+                                <div class="cost-form-actions"><button class="solid-action" type="submit"><i data-lucide="map-pin-plus"></i><span data-i18n="saveCommunityReport">Save observation</span></button></div>
+                                <p class="cost-status" id="communityStatus" role="status" aria-live="polite"></p>
+                            </form>
+                            <aside class="community-privacy-card"><i data-lucide="shield-check"></i><strong data-i18n="communityPrivacyTitle">Local-only in this pilot</strong><p data-i18n="communityPrivacyCopy">Reports are stored only in this browser. Do not include names, phone numbers, exact house locations, or sensitive information.</p></aside>
+                        </div>
+                        <div class="cost-saved-section"><div class="cost-saved-heading"><div><span class="eyebrow" data-i18n="savedCommunityReports">SAVED ON THIS DEVICE</span><h2 data-i18n="communityListTitle">Recent observations</h2></div><button class="outline-action" id="clearCommunityReports" type="button" data-i18n="clearCommunityReports">Clear reports</button></div><div class="community-report-list" id="communityReportList"></div></div>
+                    </div>
+                </section>
+                <section class="view secondary-view" id="schemesView">
+                    <div class="secondary-inner schemes-inner">
+                        <div class="page-kicker"><i data-lucide="landmark"></i><span data-i18n="schemesOverview">OFFICIAL BENEFITS</span></div>
+                        <h1 data-i18n="governmentSchemes">Government Schemes</h1>
+                        <p class="secondary-lead" data-i18n="schemesLead">Start with official government portals for PM-Kisan, crop insurance, farm credit, and state benefits. Eligibility and application dates must be confirmed on the current portal.</p>
+                        <div class="scheme-tools"><label><span data-i18n="schemeSearch">Search schemes</span><input id="schemeSearch" type="search" placeholder="Search crop insurance or loan"></label><label><span data-i18n="schemeCategory">Category</span><select id="schemeCategory"><option value="all">All</option><option value="income">Income support</option><option value="insurance">Insurance</option><option value="credit">Credit</option><option value="irrigation">Irrigation</option></select></label></div>
+                        <div class="scheme-list" id="schemeList"></div>
+                        <div class="scheme-disclaimer"><i data-lucide="shield-check"></i><span data-i18n="schemeDisclaimer">KhetSathi does not determine eligibility or submit applications. Use official services and verify notices with your district agriculture office or bank.</span></div>
+                    </div>
+                </section>
+                <section class="view secondary-view" id="yieldView">
+                    <div class="secondary-inner yield-inner">
+                        <div class="page-kicker"><i data-lucide="chart-spline"></i><span data-i18n="yieldOverview">HARVEST PERFORMANCE</span></div>
+                        <h1 data-i18n="yieldProfitTracker">Yield &amp; Profit Tracker</h1>
+                        <p class="secondary-lead" data-i18n="yieldLead">Record crop yield, sale price, and expenses for one field. Results remain on this device and are planning estimates, not accounting records.</p>
+                        <div class="yield-layout">
+                            <form class="yield-form" id="yieldRecordForm">
+                                <div class="cost-form-heading"><div><span class="eyebrow" data-i18n="yieldDetails">SEASON RECORD</span><h2 data-i18n="yieldRecordTitle">Add a harvest result</h2></div><button class="icon-button small-icon" id="resetYieldRecord" type="button" aria-label="Reset yield record"><i data-lucide="rotate-ccw"></i></button></div>
+                                <div class="yield-field-grid">
+                                    <label><span data-i18n="yieldFieldName">Field / plan name</span><input id="yieldFieldName" maxlength="60" placeholder="North onion plot"></label>
+                                    <label><span data-i18n="yieldCrop">Crop</span><input id="yieldCrop" maxlength="60" placeholder="Onion"></label>
+                                    <label><span data-i18n="yieldSeason">Season</span><select id="yieldSeason"><option>Kharif</option><option>Rabi</option><option>Zaid</option></select></label>
+                                    <label><span data-i18n="yieldQuantity">Harvest quantity</span><div class="yield-unit-input"><input id="yieldQuantity" type="number" min="0" step="0.01" value="0"><select id="yieldQuantityUnit"><option>quintal</option><option>kg</option><option>tonne</option></select></div></label>
+                                    <label><span data-i18n="yieldSalePrice">Average sale price</span><div class="yield-price-input"><span>₹</span><input id="yieldSalePrice" type="number" min="0" step="1" value="0"><select id="yieldPriceUnit"><option>per quintal</option><option>per kg</option><option>per tonne</option></select></div></label>
+                                    <label><span data-i18n="yieldExpenses">Total expenses</span><div class="yield-price-input"><span>₹</span><input id="yieldExpenses" type="number" min="0" step="1" value="0"></div></label>
+                                </div>
+                                <div class="cost-form-actions"><button class="solid-action" type="submit"><i data-lucide="save"></i><span data-i18n="saveYieldRecord">Save record</span></button></div>
+                                <p class="cost-status" id="yieldRecordStatus" role="status" aria-live="polite"></p>
+                            </form>
+                            <aside class="yield-summary-card">
+                                <span class="eyebrow" data-i18n="yieldEstimate">ESTIMATE</span>
+                                <strong class="yield-profit" id="yieldGross">₹0</strong><span data-i18n="yieldGrossLabel">Estimated sales</span>
+                                <div class="yield-profit-line"><span data-i18n="yieldNetProfit">Net estimate</span><b id="yieldProfit">₹0</b></div>
+                            </aside>
+                        </div>
+                        <div class="cost-saved-section"><div class="cost-saved-heading"><div><span class="eyebrow" data-i18n="savedYieldRecords">SAVED RECORDS</span><h2 data-i18n="yieldRecordList">Season results on this device</h2></div><button class="outline-action" id="clearYieldRecords" type="button" data-i18n="clearYieldRecords">Clear records</button></div><div class="yield-record-list" id="yieldRecordList"></div></div>
+                    </div>
+                </section>
+                <section class="view secondary-view" id="costsView">
+                    <div class="secondary-inner costs-inner">
+                        <div class="page-kicker"><i data-lucide="calculator"></i><span data-i18n="costOverview">CROP INPUT PLANNING</span></div>
+                        <h1 data-i18n="inputCostPlanner">Input-Cost Planner</h1>
+                        <p class="secondary-lead" data-i18n="costLead">Estimate seed, fertilizer, irrigation, labour, and pesticide spending for a field. These are planning values, not purchase quotes or treatment recommendations.</p>
+                        <div class="cost-layout">
+                            <form class="cost-form" id="costPlannerForm">
+                                <div class="cost-form-heading">
+                                    <div><span class="eyebrow" data-i18n="costDetails">PLAN DETAILS</span><h2 data-i18n="costPlanTitle">Build a field budget</h2></div>
+                                    <button class="icon-button small-icon" id="resetCostPlan" type="button" aria-label="Reset cost plan"><i data-lucide="rotate-ccw"></i></button>
+                                </div>
+                                <div class="cost-field-grid">
+                                    <label><span data-i18n="costPlanName">Plan name</span><input id="costPlanName" maxlength="60" placeholder="Kharif onion budget"></label>
+                                    <label><span data-i18n="costCrop">Crop</span><input id="costCrop" maxlength="60" placeholder="Onion"></label>
+                                    <label><span data-i18n="costArea">Area</span><div class="cost-area-input"><input id="costArea" type="number" min="0.01" step="0.01" value="1" required><select id="costAreaUnit"><option>acre</option><option>hectare</option><option>bigha</option></select></div></label>
+                                </div>
+                                <div class="cost-input-grid">
+                                    <label><span data-i18n="costSeed">Seed</span><input id="costSeed" type="number" min="0" step="1" value="0"></label>
+                                    <label><span data-i18n="costFertilizer">Fertilizer</span><input id="costFertilizer" type="number" min="0" step="1" value="0"></label>
+                                    <label><span data-i18n="costIrrigation">Irrigation</span><input id="costIrrigation" type="number" min="0" step="1" value="0"></label>
+                                    <label><span data-i18n="costLabor">Labour</span><input id="costLabor" type="number" min="0" step="1" value="0"></label>
+                                    <label><span data-i18n="costPesticide">Pesticide / crop protection</span><input id="costPesticide" type="number" min="0" step="1" value="0"></label>
+                                    <label><span data-i18n="costOther">Other inputs</span><input id="costOther" type="number" min="0" step="1" value="0"></label>
+                                </div>
+                                <div class="cost-form-actions">
+                                    <button class="solid-action" type="submit"><i data-lucide="save"></i><span data-i18n="saveCostPlan">Save plan</span></button>
+                                    <span class="cost-currency-note" data-i18n="costCurrency">Amounts in INR</span>
+                                </div>
+                                <p class="cost-status" id="costPlanStatus" role="status" aria-live="polite"></p>
+                            </form>
+                            <aside class="cost-summary-card">
+                                <span class="eyebrow" data-i18n="costEstimate">ESTIMATE</span>
+                                <strong class="cost-total" id="costTotal">₹0</strong>
+                                <span class="cost-per-area" id="costPerArea">₹0 per acre</span>
+                                <div class="cost-breakdown" id="costBreakdown"></div>
+                            </aside>
+                        </div>
+                        <div class="cost-saved-section">
+                            <div class="cost-saved-heading"><div><span class="eyebrow" data-i18n="savedCostPlans">SAVED PLANS</span><h2 data-i18n="costPlanList">Budget plans on this device</h2></div><button class="outline-action" id="clearCostPlans" type="button" data-i18n="clearCostPlans">Clear plans</button></div>
+                            <div class="cost-plan-list" id="costPlanList"></div>
+                        </div>
+                    </div>
+                </section>
+                <section class="view secondary-view" id="expertView">
+                    <div class="secondary-inner expert-inner">
+                        <div class="page-kicker"><i data-lucide="user-round-check"></i><span data-i18n="expertOverview">OFFICIAL EXPERT SUPPORT</span></div>
+                        <h1 data-i18n="expertConsultation">Expert Consultation</h1>
+                        <p class="secondary-lead" data-i18n="expertLead">Prepare a clear question for an agricultural expert, then continue through ICAR’s Kisan Sarathi service.</p>
+                        <div class="expert-source-card">
+                            <span class="expert-source-icon"><i data-lucide="badge-check"></i></span>
+                            <div>
+                                <strong data-i18n="officialSourceTitle">Official ICAR-linked service</strong>
+                                <p data-i18n="officialSourceCopy">ICAR Farmers’ Corner points farmers to Kisan Sarathi for personalized advice from agricultural experts and scientists at ICAR institutes and Krishi Vigyan Kendras.</p>
+                                <a href="https://icar.org.in/farmers-corner" target="_blank" rel="noopener noreferrer" data-i18n="verifySource">View ICAR Farmers’ Corner</a>
+                            </div>
+                        </div>
+                        <div class="expert-safety-note"><i data-lucide="triangle-alert"></i><span data-i18n="expertSafety">For pesticide exposure, severe illness, fire, or immediate danger, seek local emergency help now; do not wait for an online consultation.</span></div>
+                        <form id="expertCaseForm" class="expert-case-form">
+                            <div class="expert-form-heading">
+                                <div><span class="eyebrow" data-i18n="caseDetails">CASE DETAILS</span><h2 data-i18n="prepareQuestion">Prepare your question</h2></div>
+                                <span data-i18n="privateDraft">Draft stays in this page until you choose to copy it</span>
+                            </div>
+                            <div class="expert-form-grid">
+                                <label><span data-i18n="expertCrop">Crop</span><input id="expertCrop" maxlength="60" placeholder="e.g. onion"></label>
+                                <label><span data-i18n="expertStage">Growth stage</span><input id="expertStage" maxlength="80" placeholder="e.g. flowering"></label>
+                                <label><span data-i18n="expertState">State</span><input id="expertState" maxlength="60" placeholder="State"></label>
+                                <label><span data-i18n="expertDistrict">District</span><input id="expertDistrict" maxlength="80" placeholder="District"></label>
+                            </div>
+                            <label class="expert-question-label"><span data-i18n="expertQuestion">What do you need help with?</span><textarea id="expertQuestion" rows="4" maxlength="1200" required placeholder="Describe what you observed, when it began, and what you have tried. Avoid personal or sensitive details."></textarea></label>
+                            <div class="expert-form-actions">
+                                <button class="solid-action" type="submit"><i data-lucide="file-text"></i><span data-i18n="prepareSummary">Prepare summary</span></button>
+                            </div>
+                            <div class="expert-summary-wrap" id="expertSummaryWrap" hidden>
+                                <label><span data-i18n="caseSummary">Consultation summary</span><textarea id="expertSummary" rows="7" readonly></textarea></label>
+                                <div class="expert-summary-actions">
+                                    <button class="outline-action" id="copyExpertSummary" type="button"><i data-lucide="copy"></i><span data-i18n="copySummary">Copy summary</span></button>
+                                    <button class="outline-action" id="saveExpertSummary" type="button"><i data-lucide="save"></i><span>Save draft</span></button>
+                                    <a class="solid-action" href="https://kisansarathi.in/" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i><span data-i18n="openKisanSarathi">Open Kisan Sarathi</span></a>
+                                </div>
+                                <p id="expertStatus" class="expert-status" role="status" aria-live="polite"></p>
+                            </div>
+                        </form>
+                        <div class="expert-disclaimer" data-i18n="expertDisclaimer">This app does not verify individual experts, transmit this draft, or book an appointment. Use Kisan Sarathi to check current availability and submit your request directly.</div>
+                    </div>
+                </section>
+                <section class="view secondary-view" id="plansView">
+                    <div class="secondary-inner plans-inner">
+                        <div class="page-kicker"><i data-lucide="badge-indian-rupee"></i><span data-i18n="plansOverview">PILOT PRICING</span></div>
+                        <h1 data-i18n="plansLabel">Plans &amp; Pilot</h1>
+                        <p class="secondary-lead" data-i18n="plansLead">A draft offer to test with farmers and FPOs. No payment is collected in this preview.</p>
+                        <div class="plans-value-banner">
+                            <i data-lucide="sprout"></i>
+                            <div><strong data-i18n="plansValueTitle">Farm value comes first</strong><p data-i18n="plansValueCopy">Farmers should pay only when the service helps them make a better field decision, avoid wasted inputs, or sell with better information.</p></div>
+                        </div>
+                        <div class="plans-card-grid">
+                            <article class="plans-card">
+                                <span class="plans-badge" data-i18n="plansPilotBadge">PROPOSED FARMER PILOT</span>
+                                <h2 data-i18n="plansSeasonTitle">Season Pack</h2>
+                                <p class="plans-price"><strong>₹299</strong><span data-i18n="plansSeasonUnit">/ season · test price</span></p>
+                                <p data-i18n="plansSeasonCopy">A season-long bundle for one farmer to organize crop decisions and keep useful field records.</p>
+                                <ul>
+                                    <li data-i18n="plansSeasonFeature1">Crop questions and photo case history</li>
+                                    <li data-i18n="plansSeasonFeature2">Crop calendar and weather alerts</li>
+                                    <li data-i18n="plansSeasonFeature3">Input-cost and harvest-profit records</li>
+                                    <li data-i18n="plansSeasonFeature4">Prepare a case summary for an agriculture expert</li>
+                                    <li data-i18n="plansSeasonFeature5">Compare estimated sale proceeds after mandi and transport costs</li>
+                                </ul>
+                                <button class="solid-action plans-share" type="button" data-share-pilot="farmer"><i data-lucide="share-2"></i><span data-i18n="plansFarmerCta">Share pilot interest</span></button>
+                            </article>
+                            <article class="plans-card plans-card-partner">
+                                <span class="plans-badge" data-i18n="plansPartnerBadge">FPO / NGO / COOPERATIVE</span>
+                                <h2 data-i18n="plansPartnerTitle">Group Pilot</h2>
+                                <p class="plans-price"><strong data-i18n="plansCustomPrice">Custom</strong><span data-i18n="plansPartnerUnit">partner-funded</span></p>
+                                <p data-i18n="plansPartnerCopy">A sponsored rollout can keep farmer access free while the organization funds onboarding and local-language support.</p>
+                                <ul>
+                                    <li data-i18n="plansPartnerFeature1">Start with one crop and a small farmer group</li>
+                                    <li data-i18n="plansPartnerFeature2">Local-language onboarding and field feedback</li>
+                                    <li data-i18n="plansPartnerFeature3">Agree success measures before the season</li>
+                                    <li data-i18n="plansPartnerFeature4">Review results before expanding</li>
+                                </ul>
+                                <button class="outline-action plans-share" type="button" data-share-pilot="partner"><i data-lucide="share-2"></i><span data-i18n="plansPartnerCta">Share partner interest</span></button>
+                            </article>
+                        </div>
+                        <div class="plans-proof-card">
+                            <h2 data-i18n="plansProofTitle">Prove value before charging</h2>
+                            <ol>
+                                <li data-i18n="plansProof1">Pilot with 50-100 farmers in one crop and a defined area.</li>
+                                <li data-i18n="plansProof2">Track field decisions, input spend, market outcomes, and repeat usage.</li>
+                                <li data-i18n="plansProof3">Ask farmers if the verified benefit is worth the proposed price.</li>
+                            </ol>
+                        </div>
+                        <form class="pilot-registration" id="pilotRegistrationForm">
+                            <div class="pilot-registration-heading">
+                                <div><span class="eyebrow">PILOT INTEREST</span><h2>Register interest in a local pilot</h2></div>
+                                <span>This form stays on this device until you export it.</span>
+                            </div>
+                            <div class="pilot-registration-grid">
+                                <label><span>Role</span><select id="pilotRole" required><option value="">Select role</option><option value="farmer">Farmer</option><option value="fpo">FPO / cooperative</option><option value="ngo">NGO / CSR partner</option><option value="kvk">KVK / university / government</option></select></label>
+                                <label><span>District</span><input id="pilotDistrict" maxlength="80" required placeholder="District"></label>
+                                <label><span>Main crop</span><input id="pilotCrop" maxlength="60" required placeholder="Crop"></label>
+                                <label><span>Expected pilot size</span><input id="pilotSize" type="number" min="1" max="100000" required placeholder="Number of farmers"></label>
+                            </div>
+                            <label class="pilot-consent"><input id="pilotConsent" type="checkbox" required><span>I agree to save this pilot interest on this device and understand that no information is uploaded.</span></label>
+                            <div class="pilot-registration-actions">
+                                <button class="solid-action" type="submit"><i data-lucide="save"></i><span>Save pilot interest</span></button>
+                                <button class="outline-action" id="exportPilotLeads" type="button"><i data-lucide="download"></i><span>Export pilot leads</span></button>
+                            </div>
+                            <p class="pilot-registration-status" id="pilotRegistrationStatus" role="status" aria-live="polite"></p>
+                        </form>
+                        <p class="plans-notice" data-i18n="plansNotice">This is a pricing proposal only. Online checkout, subscriptions, refunds, and business contact routing are not set up yet. Do not promise savings, expert response times, or treatment outcomes.</p>
+                        <p class="plans-status" id="plansShareStatus" role="status" aria-live="polite"></p>
                     </div>
                 </section>
             </main>
-            <div class="mobile-bottom-nav"><button data-view="chat" class="active"><i data-lucide="message-circle"></i><span data-i18n="ask">Ask</span></button><button data-view="guide"><i data-lucide="book-open"></i><span data-i18n="guideShort">Guide</span></button><button data-view="disease"><i data-lucide="scan-line"></i><span data-i18n="photo">Photo</span></button>
-                <button
-                    data-view="history"><i data-lucide="clock-3"></i><span data-i18n="historyShort">History</span></button>
-            </div>
+            <nav class="mobile-bottom-nav" aria-label="Quick navigation">
+                <button type="button" data-view="chat" class="active"><i data-lucide="message-circle"></i><span data-i18n="ask">Ask</span></button>
+                <button type="button" data-view="guide"><i data-lucide="book-open"></i><span data-i18n="guideShort">Guide</span></button>
+                <button type="button" data-view="disease"><i data-lucide="scan-line"></i><span data-i18n="photo">Photo</span></button>
+                <button type="button" data-view="history"><i data-lucide="clock-3"></i><span data-i18n="historyShort">History</span></button>
+            </nav>
         </div>
     </div>
+    <dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
+        <div class="auth-dialog-heading">
+            <div>
+                <span class="eyebrow">KHETSATHI ACCOUNT</span>
+                <h2 id="authTitle">Log in</h2>
+            </div>
+            <button class="icon-button" id="closeAuthDialog" type="button" aria-label="Close sign-in dialog"><i data-lucide="x"></i></button>
+        </div>
+        <p class="auth-description" id="authDescription">Access your account with your email and password.</p>
+        <div class="auth-tabs" role="group" aria-label="Choose account action">
+            <button type="button" data-auth-mode="login" aria-pressed="true">Log in</button>
+            <button type="button" data-auth-mode="signup" aria-pressed="false">Sign up</button>
+        </div>
+        <form id="authForm">
+            <label id="authNameField" hidden>
+                <span>Your name</span>
+                <input id="authName" type="text" autocomplete="name" maxlength="80">
+            </label>
+            <label>
+                <span>Email</span>
+                <input id="authFormEmail" type="email" autocomplete="email" required>
+            </label>
+            <label>
+                <span>Password</span>
+                <input id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
+            </label>
+            <p class="auth-password-hint" id="authPasswordHint" hidden>Use at least 8 characters.</p>
+            <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+            <button class="solid-action auth-submit" id="authSubmit" type="submit">Log in</button>
+        </form>
+        <p class="auth-footnote">Passwords are handled by Supabase and are never saved in this app.</p>
+    </dialog>
 </body>
 
 </html>

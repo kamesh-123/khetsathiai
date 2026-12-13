@@ -3,6 +3,14 @@
 /.env*
 /.assetsignore
 /README.md
+/FARMER_ACQUISITION_KIT.md
+/STARTUP_FUNDING_KIT.md
+/KhetSathi_Grant_Funding_PitchDeck.pptx
 /functions/
 /worker.js
 /wrangler.jsonc
+/node_modules/
+/.vscode/
+/.wrangler/
+/package.json
+/package-lock.json

@@ -1,0 +1,20 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Serve KhetSathi locally",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"wrangler",
+				"dev",
+				"--local",
+				"--port",
+				"8787"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}
