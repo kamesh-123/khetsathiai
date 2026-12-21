@@ -14,6 +14,6 @@
   "d1_databases": [{
     "binding": "DB",
     "database_name": "khetsathi-auth",
-    "database_id": "local-khetsathi-auth"
+    "database_id": "1524c926-1b54-4448-bfa2-ee589608dab0"
   }]
 }
