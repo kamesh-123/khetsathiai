@@ -12,5 +12,6 @@
 /node_modules/
 /.vscode/
 /.wrangler/
+/wrangler-*.log
 /package.json
 /package-lock.json

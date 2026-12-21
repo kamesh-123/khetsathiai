@@ -3,6 +3,28 @@
     display: none !important;
 }
 
+.business-inner { max-width: 1120px; }
+.business-hero { display:flex; justify-content:space-between; gap:24px; padding:28px; margin:26px 0 18px; border-radius:20px; background:linear-gradient(135deg,#173c2a,#245c3d); color:#fff; }
+.business-hero h2 { margin:8px 0 6px; font-size:clamp(1.5rem,3vw,2.3rem); }
+.business-hero p { margin:0; color:#cce6d5; }
+.business-score { min-width:190px; padding:16px; border:1px solid rgba(255,255,255,.2); border-radius:14px; text-align:right; }
+.business-score span,.business-score small { display:block; color:#cce6d5; font-size:.78rem; }
+.business-score strong { display:block; margin:8px 0; font-size:2rem; }
+.business-stat-grid,.business-card-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+.business-stat-grid article,.business-card { padding:20px; border:1px solid var(--border-color); border-radius:16px; background:var(--surface); }
+.business-stat-grid span,.business-stat-grid small { display:block; color:var(--muted-text); font-size:.82rem; }
+.business-stat-grid strong { display:block; margin:12px 0 4px; font-size:1.55rem; }
+.business-section-head { display:flex; justify-content:space-between; align-items:end; margin:42px 0 16px; }
+.business-section-head h2 { margin:5px 0 0; }
+.business-section-head>span { color:var(--muted-text); font-size:.85rem; }
+.business-card-grid { grid-template-columns:repeat(3,1fr); }
+.business-card-icon { display:grid; place-items:center; width:42px; height:42px; margin-bottom:18px; border-radius:12px; background:#e6f4eb; color:#27784a; }
+.business-card-icon.yellow { background:#fff5d6; color:#a66b00; }.business-card-icon.blue { background:#e4f0ff; color:#2468a7; }
+.business-card h3 { margin:0 0 8px; }.business-card p { min-height:48px; color:var(--muted-text); }.business-card>strong { display:block; margin:16px 0; font-size:.85rem; }
+.business-action { width:100%; justify-content:center; }
+.business-cta { display:flex; justify-content:space-between; align-items:center; gap:24px; margin-top:18px; padding:24px; border-radius:16px; background:var(--surface-alt); }.business-cta h2 { margin:6px 0; }.business-cta p { margin:0; color:var(--muted-text); }.business-status { color:#27784a; min-height:24px; }
+@media (max-width: 760px) { .business-hero,.business-cta { flex-direction:column; align-items:stretch; }.business-score { text-align:left; }.business-stat-grid { grid-template-columns:repeat(2,1fr); }.business-card-grid { grid-template-columns:1fr; }.business-section-head { display:block; }.business-section-head>span { display:block; margin-top:8px; } }
+
 .skip-link {
     position: fixed;
     left: 12px;
@@ -45,6 +67,10 @@
     box-sizing: border-box
 }
 
+html {
+    scroll-behavior: smooth
+}
+
 body {
     margin: 0;
     min-width: 320px;
@@ -58,9 +84,25 @@ textarea {
     font: inherit
 }
 
+img {
+    max-width: 100%;
+    height: auto
+}
+
+input,
+select,
+textarea {
+    min-width: 0
+}
+
 button {
     color: inherit;
     cursor: pointer
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: .6
 }
 
 button:focus-visible,
@@ -73,18 +115,28 @@ input:focus-visible {
 
 .app-shell {
     display: flex;
-    min-height: 100vh
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: clip
 }
 
 .sidebar {
     width: 256px;
     flex: 0 0 256px;
+    height: 100vh;
+    min-height: 0;
     background: #f0f2e9;
     border-right: 1px solid #e4e8dd;
     padding: 24px 14px 14px;
     display: flex;
     flex-direction: column;
-    z-index: 20
+    z-index: 20;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    scrollbar-width: thin;
+    scrollbar-color: #b8c5b5 transparent
 }
 
 .brand-row {
@@ -715,6 +767,14 @@ input:focus-visible {
     box-shadow: none
 }
 
+.weather-source-label {
+    display: block;
+    margin-top: 7px;
+    color: #8a9588;
+    font-size: calc(9px * var(--text-scale, 1));
+    line-height: 1.35
+}
+
 .topbar-divider {
     height: 22px;
     width: 1px;
@@ -751,7 +811,8 @@ input:focus-visible {
 
 .main-content {
     flex: 1;
-    min-height: 0
+    min-height: 0;
+    overflow-x: clip
 }
 
 .view {
@@ -1332,6 +1393,28 @@ input:focus-visible {
     letter-spacing: 0
 }
 
+.active-field-picker {
+    display: grid;
+    min-width: 118px;
+    gap: 3px;
+    color: #7b8878;
+    font-size: calc(8px * var(--text-scale, 1));
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-align: right
+}
+
+.active-field-picker select {
+    max-width: 150px;
+    min-width: 0;
+    padding: 5px 22px 5px 7px;
+    border: 1px solid #dbe4d5;
+    border-radius: 6px;
+    background: #fff;
+    color: #405042;
+    font: 600 calc(10px * var(--text-scale, 1)) Manrope, sans-serif
+}
+
 .farm-photo {
     position: relative;
     height: 114px;
@@ -1846,6 +1929,16 @@ input:focus-visible {
 
 .solid-action:hover {
     background: #285537
+}
+
+.solid-action:disabled,
+.outline-action:disabled {
+    cursor: not-allowed;
+    opacity: .55
+}
+
+.solid-action:disabled:hover {
+    background: #346b45
 }
 
 .solid-action svg {
@@ -4577,8 +4670,74 @@ input:focus-visible {
 
 @media(max-width:850px) {
     .sidebar {
-        width: 236px;
-        flex-basis: 236px
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(290px, 84vw);
+        flex-basis: auto;
+        transform: translateX(-102%);
+        transition: transform .23s ease;
+        box-shadow: var(--shadow)
+    }
+    .sidebar.open {
+        transform: translateX(0)
+    }
+    .sidebar-scrim.visible {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(25, 38, 27, .28);
+        z-index: 19
+    }
+    .main-area {
+        min-height: 100dvh
+    }
+    .topbar {
+        height: 60px;
+        padding: 0 18px
+    }
+    .menu-button {
+        display: grid;
+        width: 32px;
+        height: 32px
+    }
+    .topbar-left {
+        min-width: 0;
+        flex: 1;
+        gap: 8px
+    }
+    .breadcrumb {
+        min-width: 0
+    }
+    .breadcrumb strong {
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap
+    }
+    .topbar-right {
+        min-width: 0;
+        flex: 0 1 auto;
+        gap: 8px
+    }
+    .location-chip {
+        min-width: 0
+    }
+    .location-chip #locationText {
+        max-width: 110px
+    }
+    .location-attribution {
+        max-width: 72px;
+        overflow: hidden;
+        text-overflow: ellipsis
+    }
+    .attribution-full {
+        display: none
+    }
+    .attribution-short {
+        display: inline
+    }
+    .language-control select {
+        max-width: 72px
     }
     .chat-layout {
         grid-template-columns: minmax(0, 1fr);

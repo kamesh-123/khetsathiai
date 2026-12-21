@@ -123,25 +123,25 @@ Cloudflare currently includes 10,000 Workers AI Neurons per day on the Free plan
 ## Deploy
 
 1. Connect the GitHub repository to a Cloudflare Worker using **Workers Builds**.
-2. Set the production branch to `main` and the deploy command to `npx wrangler deploy`.
+2. Set the production branch to `main` and the deploy command to `npx wrangler deploy --keep-vars` so variables configured in the Cloudflare dashboard (for example Supabase and the market API key) are preserved.
 3. Keep the build command empty. `wrangler.jsonc` configures the Worker, static assets, and the Workers AI binding named `AI`.
 4. Add the `SUPABASE_URL` and `SUPABASE_ANON_KEY` Worker variables if enabling accounts.
 5. Deploy and open the `workers.dev` URL. Test a text question, a crop photo, and email sign-up/login.
 
 `worker.js` routes `POST /api/chat` to `functions/api/chat.js` and `GET /api/reverse-geocode` to `functions/api/reverse-geocode.js`; other requests are served from the static assets directory. The reverse-geocoding endpoint uses Nominatim by default and can be pointed to another HTTPS-compatible provider with the `REVERSE_GEOCODE_URL` Worker variable. Keep usage low-volume and follow the provider's acceptable-use policy. `.assetsignore` prevents server files and local environment files from being uploaded as public assets. If the AI endpoint reports that the service is not configured, confirm the `AI` binding in the deployed Worker's settings and redeploy.
 
-## Supabase accounts
+## Free local accounts
 
-The sidebar supports email/password sign-up, login, and sign-out through Supabase Authentication. Create a Supabase project and enable email authentication. Add `SUPABASE_URL` and `SUPABASE_ANON_KEY` as Worker variables in Cloudflare; use the project's public anon/publishable key only, never a service-role key. The `/api/auth-config` Worker endpoint exposes these two public client settings to the browser. Account credentials and sessions are managed by Supabase; the app does not store passwords. Email confirmation follows the Supabase project's authentication settings.
+The sidebar supports email/password sign-up, login, and sign-out through a first-party authentication service. Passwords are hashed with PBKDF2-SHA-256 and sessions are stored as hashed, expiring tokens in Cloudflare D1. The browser only receives an HttpOnly session cookie; plain-text passwords are never stored. This uses Cloudflare's free Workers and D1 tiers and requires no paid authentication provider.
 
-For local `wrangler dev`, put the same values in the ignored `.dev.vars` file:
+For local `wrangler dev`, apply the included migration:
 
 ```text
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your-public-anon-key
+cmd /c npx wrangler d1 migrations apply khetsathi-auth --local
+cmd /c npx wrangler dev
 ```
 
-Without these settings, the app still loads, but sign-up and login report that account setup is incomplete. Signing in does not sync local farm records; JSON export/import remains the backup mechanism.
+Without the D1 binding, the app still loads, but sign-up and login report that account setup is incomplete. Signing in does not sync local farm records; JSON export/import remains the backup mechanism.
 
 ## Local preview
 

@@ -1,6 +1,7 @@
 import { onRequestPost } from './functions/api/chat.js';
 import { onRequestMarketPost } from './functions/api/market-prices.js';
 import { onRequestGet as onRequestReverseGeocode } from './functions/api/reverse-geocode.js';
+import { onRequestAuth } from './functions/api/auth.js';
 
 export default {
     async fetch(request, env) {
@@ -12,7 +13,7 @@ export default {
             return Response.json({
                 ai: Boolean(env.AI),
                 marketApi: Boolean(env.DATA_GOV_API_KEY),
-                accounts: Boolean(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
+                accounts: Boolean(env.DB),
                 checkedAt: new Date().toISOString()
             }, {
                 headers: {
@@ -40,13 +41,9 @@ export default {
             if (request.method !== 'GET') {
                 return new Response('Method not allowed', { status: 405, headers: { allow: 'GET' } });
             }
-            return Response.json({
-                url: env.SUPABASE_URL || '',
-                anonKey: env.SUPABASE_ANON_KEY || ''
-            }, {
-                headers: { 'cache-control': 'no-store' }
-            });
+            return Response.json({ configured: Boolean(env.DB) }, { headers: { 'cache-control': 'no-store' } });
         }
+        if (url.pathname.startsWith('/api/auth/')) return onRequestAuth({ request, env });
         if (url.pathname === '/api/reverse-geocode') {
             if (request.method !== 'GET') {
                 return new Response('Method not allowed', { status: 405, headers: { allow: 'GET' } });

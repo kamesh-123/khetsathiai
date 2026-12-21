@@ -10,5 +10,10 @@
   },
   "ai": {
     "binding": "AI"
-  }
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "khetsathi-auth",
+    "database_id": "local-khetsathi-auth"
+  }]
 }

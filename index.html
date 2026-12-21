@@ -11,7 +11,6 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="app.js" defer></script>
     <script src="auth.js" defer></script>
 </head>
@@ -45,6 +44,7 @@
                 <button class="nav-item" data-view="alerts"><i data-lucide="cloud-lightning"></i><span data-i18n="weatherAlerts">Weather Alerts</span></button>
                 <button class="nav-item" data-view="expert"><i data-lucide="user-round-check"></i><span data-i18n="expertConsultation">Expert Consultation</span></button>
                 <button class="nav-item" data-view="plans"><i data-lucide="badge-indian-rupee"></i><span data-i18n="plansLabel">Plans &amp; Pilot</span></button>
+                <button class="nav-item" data-view="business"><i data-lucide="briefcase-business"></i><span>Farm Business</span><span class="nav-new">NEW</span></button>
             </nav>
 
             <div class="sidebar-divider"></div>
@@ -61,8 +61,8 @@
                     <div id="signedOutAccount">
                         <p class="account-prompt">Sign in to your account</p>
                         <div class="account-actions">
-                            <button class="solid-action" id="openSignup" type="button">Sign up</button>
-                            <button class="outline-action" id="openLogin" type="button">Log in</button>
+                            <button class="solid-action" id="openSignup" type="button" disabled aria-disabled="true">Sign up</button>
+                            <button class="outline-action" id="openLogin" type="button" disabled aria-disabled="true">Log in</button>
                         </div>
                     </div>
                     <div class="account-user" id="signedInAccount" hidden>
@@ -152,23 +152,28 @@
                             <div class="panel-head">
                                 <div><span class="eyebrow" data-i18n="yourFarm">YOUR FARM</span>
                                     <h2 data-i18n="fieldSnapshot">Field snapshot</h2>
-                                </div><button class="icon-button small-icon" aria-label="More field options"><i data-lucide="ellipsis"></i></button></div>
+                                </div>
+                                <label class="active-field-picker">
+                                    <span data-i18n="activeField">ACTIVE FIELD</span>
+                                    <select id="activeFieldSelect" aria-label="Choose active field"></select>
+                                </label>
+                            </div>
                             <div class="farm-photo"><img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=85" alt="Green agricultural fields"><span class="photo-caption"><i data-lucide="map-pin"></i> <span id="farmPhotoLocation">Location not set</span></span>
                                 <button
-                                    class="photo-expand" aria-label="View field"><i data-lucide="expand"></i></button>
+                                    class="photo-expand" type="button" aria-label="Open field photo in a new tab" title="Open field photo"><i data-lucide="expand"></i></button>
                             </div>
                             <div class="crop-summary">
                                 <div class="crop-title-row">
                                     <div class="crop-icon"><i data-lucide="wheat"></i></div>
                                     <div><span class="eyebrow" data-i18n="currentCrop">CURRENT CROP</span>
-                                        <h3 data-i18n="onionCrop">Red onion</h3>
-                                    </div><span class="healthy-badge"><span></span><span data-i18n="healthy">Healthy</span></span>
+                                        <h3 id="dashboardCropName">Choose a field</h3>
+                                    </div><span class="healthy-badge"><span></span><span id="dashboardFieldStatus">Choose a field</span></span>
                                 </div>
-                                <div class="crop-meta"><span><i data-lucide="land-plot"></i><span data-i18n="areaValue">0.8 acre</span></span><span><i data-lucide="calendar-days"></i><span data-i18n="daysValue">42 days in</span></span>
+                                <div class="crop-meta"><span><i data-lucide="land-plot"></i><span id="dashboardAreaValue">—</span></span><span><i data-lucide="calendar-days"></i><span id="dashboardDaysValue">—</span></span>
                                 </div>
                                 <div class="growth-progress">
-                                    <div class="progress-label"><span data-i18n="growthStage">Growth stage</span><strong data-i18n="vegetative">Vegetative</strong></div>
-                                    <div class="progress-track"><span></span></div>
+                                    <div class="progress-label"><span data-i18n="growthStage">Growth stage</span><strong id="dashboardGrowthStage">Not selected</strong></div>
+                                    <div class="progress-track"><span id="dashboardGrowthProgress"></span></div>
                                     <div class="progress-ticks"><span data-i18n="planting">Planting</span><span data-i18n="bulbing">Bulbing</span><span data-i18n="harvest">Harvest</span></div>
                                 </div>
                             </div>
@@ -179,11 +184,12 @@
                             <div class="weather-meta"><span><i data-lucide="droplets"></i><b id="weatherHumidity">62%</b></span><span><i data-lucide="wind"></i><b id="weatherWind">8 km/h</b></span></div>
                             </div>
                             <div class="weather-note"><i data-lucide="cloud-drizzle"></i><span id="weatherNote" data-i18n="rainNote">Light showers possible tomorrow afternoon</span><i data-lucide="arrow-up-right"></i></div>
+                            <small class="weather-source-label" id="weatherSourceLabel">Default Nashik forecast until you choose a location.</small>
                             <div class="panel-divider"></div>
                             <div class="next-task-head">
                                 <div><span class="eyebrow" data-i18n="comingUp">COMING UP</span>
                                     <h3 data-i18n="nextFieldTask">Next field task</h3>
-                                </div><button class="icon-button small-icon" aria-label="Add field task"><i data-lucide="plus"></i></button></div>
+                                </div><button class="icon-button small-icon" type="button" data-view="calendar" aria-label="Add field task" title="Plan a field task"><i data-lucide="plus"></i></button></div>
                             <div class="task-row"><span class="task-date"><strong>07</strong><small>JUN</small></span><span class="task-copy"><strong data-i18n="irrigationCheck">Check irrigation</strong><small data-i18n="tomorrowMorning">Tomorrow · Morning</small></span>
                                 <span
                                     class="task-check"><i data-lucide="check"></i></span>
@@ -212,13 +218,13 @@
                         <h1 data-i18n="guideTitle">Crop guide</h1>
                         <p class="secondary-lead" data-i18n="guideLead">Practical guidance for the crop growing in your field.</p>
                         <div class="guide-feature">
-                            <div class="guide-feature-image"><img src="https://images.unsplash.com/photo-1592841200221-a6898f307baa?auto=format&fit=crop&w=900&q=85" alt="Freshly harvested red onions"></div>
+                            <div class="guide-feature-image"><img id="guideCropImage" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=85" alt="Green agricultural fields"></div>
                             <div class="guide-feature-copy"><span class="guide-tag"><i data-lucide="sprout"></i><span data-i18n="yourCurrentCrop">YOUR CURRENT CROP</span></span>
-                                <h2 data-i18n="onionGuideTitle">Growing red onion</h2>
-                                <p data-i18n="onionGuideCopy">A stage-by-stage companion for healthy bulbs, mindful irrigation, and a well-timed harvest.</p><button class="solid-action" id="startOnionChat"><span data-i18n="askAboutOnion">Ask about my onions</span><i data-lucide="arrow-up-right"></i></button></div>
+                                <h2 id="guideCropTitle">Choose a field to begin</h2>
+                                <p id="guideCropCopy">Create or select a field profile to personalize this crop guide.</p><button class="solid-action" id="startOnionChat"><span id="guideAskLabel">Choose a field first</span><i data-lucide="arrow-up-right"></i></button></div>
                         </div>
                         <div class="guide-section-head">
-                            <h2 data-i18n="thisWeek">This week in the field</h2><span data-i18n="weekThree">WEEK 3 OF GROWTH</span></div>
+                            <h2 data-i18n="thisWeek">This week in the field</h2><span id="guideStageLabel">SELECT A FIELD</span></div>
                         <div class="guide-cards">
                             <article class="guide-card"><span class="guide-card-icon green"><i data-lucide="droplets"></i></span><span class="eyebrow" data-i18n="water">WATER</span>
                                 <h3 data-i18n="wateringTitle">Keep moisture steady</h3>
@@ -438,6 +444,9 @@
                                         <option>Tomato</option><option>Potato</option><option>Banana</option><option>Other</option>
                                     </select></label>
                                     <label><span data-i18n="fieldVariety">Variety</span><input id="fieldVariety" maxlength="60" placeholder="Local variety"></label>
+                                    <label><span data-i18n="fieldStage">Growth stage</span><select id="fieldStage">
+                                        <option value="">Select stage</option><option>Planting</option><option>Vegetative</option><option>Bulbing</option><option>Flowering / fruiting</option><option>Harvest</option>
+                                    </select></label>
                                     <label><span data-i18n="fieldSoil">Soil type</span><select id="fieldSoil">
                                         <option>Black / cotton soil</option><option>Red soil</option><option>Alluvial soil</option>
                                         <option>Sandy soil</option><option>Loamy soil</option><option>Clay soil</option><option>Other / unknown</option>
@@ -733,6 +742,31 @@
                         <p class="plans-status" id="plansShareStatus" role="status" aria-live="polite"></p>
                     </div>
                 </section>
+                <section class="view secondary-view" id="businessView">
+                    <div class="secondary-inner business-inner">
+                        <div class="page-kicker"><i data-lucide="briefcase-business"></i><span>FARM BUSINESS</span></div>
+                        <h1>Grow the farm, grow the margin</h1>
+                        <p class="secondary-lead">One place to turn field data into better buying, selling, and funding decisions.</p>
+                        <div class="business-hero">
+                            <div><span class="eyebrow">SEASON SNAPSHOT</span><h2 id="businessHeadline">Build your first field plan</h2><p id="businessSubhead">Add a field and record costs to see your margin opportunity.</p></div>
+                            <div class="business-score"><span>Estimated margin</span><strong id="businessMargin">₹—</strong><small>Based on saved local records</small></div>
+                        </div>
+                        <div class="business-stat-grid">
+                            <article><span><i data-lucide="land-plot"></i> Active fields</span><strong id="businessFields">0</strong><small>Saved on this device</small></article>
+                            <article><span><i data-lucide="receipt-text"></i> Input plans</span><strong id="businessCosts">0</strong><small>Budgets you can compare</small></article>
+                            <article><span><i data-lucide="trending-up"></i> Sale plans</span><strong id="businessSales">0</strong><small>Buyer routes evaluated</small></article>
+                            <article><span><i data-lucide="sparkles"></i> Best next move</span><strong id="businessNext">Plan</strong><small>Keep decisions measurable</small></article>
+                        </div>
+                        <div class="business-section-head"><div><span class="eyebrow">REVENUE ENGINE</span><h2>Ways KhetSathi can earn</h2></div><span>Designed from proven agri-tech models</span></div>
+                        <div class="business-card-grid">
+                            <article class="business-card"><span class="business-card-icon green"><i data-lucide="shopping-basket"></i></span><h3>Input marketplace</h3><p>Let verified suppliers compete for demand from field plans.</p><strong>Commission on every fulfilled order</strong><button class="outline-action business-action" data-business-action="inputs">Create an input brief <i data-lucide="arrow-right"></i></button></article>
+                            <article class="business-card"><span class="business-card-icon yellow"><i data-lucide="store"></i></span><h3>Buyer marketplace</h3><p>Bundle harvest intent, grade, and timing so buyers can make offers.</p><strong>Transaction fee on produce sales</strong><button class="outline-action business-action" data-business-action="buyers">Create a harvest listing <i data-lucide="arrow-right"></i></button></article>
+                            <article class="business-card"><span class="business-card-icon blue"><i data-lucide="landmark"></i></span><h3>Finance &amp; protection</h3><p>Connect eligible farmers to lenders, insurance, and FPO programs.</p><strong>Referral or partner-funded revenue</strong><button class="outline-action business-action" data-business-action="finance">Prepare a partner brief <i data-lucide="arrow-right"></i></button></article>
+                        </div>
+                        <div class="business-cta"><div><span class="eyebrow">NEXT PRODUCT BET</span><h2>Season Pack + marketplace</h2><p>Charge for planning value, then earn a transparent commission only when a farmer chooses a marketplace service.</p></div><button class="solid-action" data-view="plans">Review the pilot offer <i data-lucide="arrow-up-right"></i></button></div>
+                        <p class="business-status" id="businessStatus" role="status" aria-live="polite"></p>
+                    </div>
+                </section>
             </main>
             <nav class="mobile-bottom-nav" aria-label="Quick navigation">
                 <button type="button" data-view="chat" class="active"><i data-lucide="message-circle"></i><span data-i18n="ask">Ask</span></button>
@@ -772,7 +806,7 @@
             <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
             <button class="solid-action auth-submit" id="authSubmit" type="submit">Log in</button>
         </form>
-        <p class="auth-footnote">Passwords are handled by Supabase and are never saved in this app.</p>
+        <p class="auth-footnote">Passwords are securely hashed and never stored in plain text.</p>
     </dialog>
 </body>
 

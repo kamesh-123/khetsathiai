@@ -1,4 +1,6 @@
-const CACHE_NAME = 'khetsathi-offline-v13';
+// Bump this whenever a cached app asset changes so returning users receive the
+// current UI instead of an older offline copy.
+const CACHE_NAME = 'khetsathi-offline-v14';
 const OFFLINE_ASSETS = [
     '/',
     '/index.html',

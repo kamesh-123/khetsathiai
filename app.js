@@ -70,12 +70,16 @@ const translations = {
         fieldsShort: 'Fields',
         fieldOverview: 'MY FIELDS',
         fieldsLead: 'Keep separate details for each field and select a field before asking the assistant for advice.',
+        activeField: 'ACTIVE FIELD',
+        chooseField: 'Choose a field',
+        noFieldSelected: 'Not selected',
         savedFields: 'SAVED FIELDS',
         fieldDetails: 'FIELD DETAILS',
         fieldName: 'Field name',
         fieldArea: 'Area',
         fieldCrop: 'Crop',
         fieldVariety: 'Variety',
+        fieldStage: 'Growth stage',
         fieldSoil: 'Soil type',
         fieldIrrigation: 'Irrigation',
         fieldSowing: 'Sowing date',
@@ -194,6 +198,7 @@ const translations = {
         alertPreferenceTitle: 'Choose warnings to show',
         expertConsultation: 'Expert Consultation',
         plansLabel: 'Plans & Pilot',
+        businessLabel: 'Farm Business',
         plansOverview: 'PILOT PRICING',
         plansLead: 'A draft offer to test with farmers and FPOs. This preview collects no payment and does not send your interest to KhetSathi.',
         plansValueTitle: 'Farm value comes first',
@@ -276,12 +281,16 @@ const translations = {
         areaValue: '0.8 acre',
         daysValue: '42 days in',
         growthStage: 'Growth stage',
+        growthStageUnset: 'Growth stage not set',
+        fieldSelected: 'Selected',
         vegetative: 'Vegetative',
         planting: 'Planting',
         bulbing: 'Bulbing',
         harvest: 'Harvest',
         partlyCloudy: 'Partly cloudy',
         rainNote: 'Light showers possible tomorrow afternoon',
+        defaultWeatherNote: 'Default Nashik forecast until you choose a location.',
+        currentWeatherNote: 'Weather for your selected location.',
         comingUp: 'COMING UP',
         nextFieldTask: 'Next field task',
         irrigationCheck: 'Check irrigation',
@@ -301,10 +310,10 @@ const translations = {
         weekThree: 'WEEK 3 OF GROWTH',
         water: 'WATER',
         wateringTitle: 'Keep moisture steady',
-        wateringCopy: 'Check soil before irrigating. Onion roots prefer even moisture, not standing water.',
+        wateringCopy: 'Check soil before irrigating. Keep moisture even and avoid standing water around the crop.',
         inspect: 'INSPECT',
         inspectTitle: 'Look closely at leaves',
-        inspectCopy: 'Check leaf folds for silvery streaks or tiny insects, especially on warm days.',
+        inspectCopy: 'Inspect new growth, leaves, and stems for unusual marks, insects, wilting, or color changes.',
         weatherLabel: 'WEATHER',
         weatherTitle: 'Watch for showers',
         weatherCopy: 'Rain is possible tomorrow. Recheck the forecast before your next irrigation.',
@@ -550,12 +559,16 @@ const translations = {
         areaValue: '०.८ एकड़',
         daysValue: '४२ दिन',
         growthStage: 'विकास अवस्था',
+        growthStageUnset: 'विकास अवस्था सेट नहीं है',
+        fieldSelected: 'चयनित',
         vegetative: 'वनस्पति अवस्था',
         planting: 'रोपाई',
         bulbing: 'कंद बनना',
         harvest: 'कटाई',
         partlyCloudy: 'आंशिक बादल',
         rainNote: 'कल दोपहर हल्की बारिश संभव',
+        defaultWeatherNote: 'स्थान चुनने तक नासिक का डिफ़ॉल्ट पूर्वानुमान।',
+        currentWeatherNote: 'आपके चुने हुए स्थान का मौसम।',
         comingUp: 'आगे',
         nextFieldTask: 'अगला खेत का काम',
         irrigationCheck: 'सिंचाई जाँचें',
@@ -790,12 +803,16 @@ const translations = {
         areaValue: '०.८ एकर',
         daysValue: '४२ दिवस',
         growthStage: 'वाढीची अवस्था',
+        growthStageUnset: 'वाढीची अवस्था सेट केलेली नाही',
+        fieldSelected: 'निवडले',
         vegetative: 'वाढीची अवस्था',
         planting: 'लागवड',
         bulbing: 'कंद वाढ',
         harvest: 'काढणी',
         partlyCloudy: 'अंशतः ढगाळ',
         rainNote: 'उद्या दुपारी हलका पाऊस शक्य',
+        defaultWeatherNote: 'स्थान निवडेपर्यंत नाशिकचा डिफॉल्ट अंदाज.',
+        currentWeatherNote: 'तुमच्या निवडलेल्या स्थानाचे हवामान.',
         comingUp: 'पुढील काम',
         nextFieldTask: 'पुढील शेतकाम',
         irrigationCheck: 'पाणी तपासा',
@@ -987,6 +1004,7 @@ let currentLocation = null;
 let currentWeatherContext = null;
 let currentMarketContext = null;
 let currentMarketRows = [];
+let messageRequestInFlight = false;
 let currentMarketSource = 'Reference prices — verify before selling';
 const SALE_PLANS_KEY = 'khetsathi-sale-plans';
 let weatherRequestId = 0;
@@ -1230,6 +1248,13 @@ function translatePage(language) {
     });
     $('#languageSelect').value = currentLanguage;
     updateFarmLocationLabels();
+    const weatherSourceLabel = $('#weatherSourceLabel');
+    if (weatherSourceLabel) {
+        const languageCopy = translations[currentLanguage] || translations.en;
+        weatherSourceLabel.textContent = currentLocation
+            ? (languageCopy.currentWeatherNote || translations.en.currentWeatherNote)
+            : (languageCopy.defaultWeatherNote || translations.en.defaultWeatherNote);
+    }
     $('#voiceButton').setAttribute('aria-label', translations[currentLanguage].voice);
     if (currentVoiceStatusKey) setVoiceStatus(currentVoiceStatusKey);
     if ($('#emergencyCatalog')) renderEmergencyGuide();
@@ -1256,6 +1281,7 @@ function translatePage(language) {
         });
         renderSavedSalePlans();
     }
+    if ($('#dashboardCropName')) renderSelectedFieldDashboard();
     refreshIcons();
 }
 
@@ -1306,6 +1332,16 @@ async function loadWeather(latitude, longitude) {
         if (!response.ok) throw new Error('Weather unavailable');
         const data = await response.json();
         if (requestId !== weatherRequestId) return;
+        const languageCopy = translations[currentLanguage] || translations.en;
+        const hasSelectedLocation = currentLocation
+            && Number.isFinite(currentLocation.latitude)
+            && Number.isFinite(currentLocation.longitude);
+        const weatherSourceLabel = $('#weatherSourceLabel');
+        if (weatherSourceLabel) {
+            weatherSourceLabel.textContent = hasSelectedLocation
+                ? (languageCopy.currentWeatherNote || translations.en.currentWeatherNote)
+                : (languageCopy.defaultWeatherNote || translations.en.defaultWeatherNote);
+        }
         const current = data.current || {};
         const daily = data.daily || {};
         currentWeatherContext = {
@@ -1353,6 +1389,8 @@ async function loadWeather(latitude, longitude) {
         $('#weatherWind').textContent = '—';
         $('#weatherCondition').textContent = 'Live weather unavailable';
         $('#weatherNote').textContent = 'Use location again to refresh weather.';
+        const weatherSourceLabel = $('#weatherSourceLabel');
+        if (weatherSourceLabel) weatherSourceLabel.textContent = 'Weather source unavailable.';
     }
 }
 
@@ -1564,6 +1602,18 @@ function saveCalendarReminder() {
 
 function formatMarketPrice(value) {
     return `₹${Number(value).toLocaleString('en-IN')}`;
+}
+
+const MAHARASHTRA_DISTRICTS = ['Ahmednagar', 'Akola', 'Amravati', 'Aurangabad', 'Beed', 'Bhandara', 'Buldhana', 'Chandrapur', 'Dhule', 'Gadchiroli', 'Gondia', 'Hingoli', 'Jalgaon', 'Jalna', 'Kolhapur', 'Latur', 'Mumbai City', 'Mumbai Suburban', 'Nagpur', 'Nanded', 'Nandurbar', 'Nashik', 'Osmanabad', 'Palghar', 'Parbhani', 'Pune', 'Raigad', 'Ratnagiri', 'Sangli', 'Satara', 'Sindhudurg', 'Solapur', 'Thane', 'Wardha', 'Washim', 'Yavatmal'];
+
+function updateMarketDistricts() {
+    const state = $('#marketState')?.value;
+    const select = $('#marketDistrict');
+    if (!select) return;
+    const current = select.value;
+    const districts = state === 'Maharashtra' ? MAHARASHTRA_DISTRICTS : ['All districts'];
+    select.innerHTML = districts.map((district) => `<option value="${district === 'All districts' ? '' : district}">${district}</option>`).join('');
+    if (districts.includes(current)) select.value = current;
 }
 
 function getMarketRows() {
@@ -1832,6 +1882,81 @@ function getSelectedFieldId() {
     return localStorage.getItem('khetsathi-selected-field') || '';
 }
 
+function getSelectedField() {
+    const selectedId = getSelectedFieldId();
+    return getSavedFields().find((field) => field.id === selectedId) || null;
+}
+
+function getFieldDays(field) {
+    if (!field?.sowing) return '';
+    const sowingDate = new Date(`${field.sowing}T00:00:00`);
+    if (Number.isNaN(sowingDate.getTime())) return '';
+    return Math.max(0, Math.floor((Date.now() - sowingDate.getTime()) / 86400000));
+}
+
+function getFieldStageProgress(stage) {
+    return {
+        Planting: 16,
+        Vegetative: 42,
+        Bulbing: 68,
+        'Flowering / fruiting': 82,
+        Harvest: 100
+    }[stage] || 0;
+}
+
+function renderActiveFieldPicker() {
+    const select = $('#activeFieldSelect');
+    if (!select) return;
+    const fields = getSavedFields();
+    const selectedId = getSelectedFieldId();
+    select.innerHTML = [
+        `<option value="">${escapeHtml(translations[currentLanguage].chooseField || translations.en.chooseField)}</option>`,
+        ...fields.map((field) => `<option value="${escapeHtml(field.id)}">${escapeHtml(field.name || field.crop || 'Field')}</option>`)
+    ].join('');
+    select.value = fields.some((field) => field.id === selectedId) ? selectedId : '';
+    select.disabled = !fields.length;
+}
+
+function renderSelectedFieldDashboard() {
+    renderActiveFieldPicker();
+    const field = getSelectedField();
+    const days = getFieldDays(field);
+    const stage = field?.stage || '';
+    const crop = field?.crop || '';
+    const cropLabel = crop || translations[currentLanguage].chooseField || translations.en.chooseField;
+    const languageCopy = translations[currentLanguage] || translations.en;
+    const stageLabel = stage || languageCopy.growthStageUnset || translations.en.growthStageUnset;
+    const areaLabel = field ? `${field.area} ${field.areaUnit}` : '—';
+    const daysLabel = days === '' ? '—' : `${days} ${days === 1 ? 'day' : 'days'} in`;
+
+    $('#dashboardCropName').textContent = cropLabel;
+    $('#dashboardAreaValue').textContent = areaLabel;
+    $('#dashboardDaysValue').textContent = daysLabel;
+    $('#dashboardGrowthStage').textContent = stageLabel;
+    $('#dashboardGrowthProgress').style.width = `${getFieldStageProgress(stage)}%`;
+    $('#dashboardFieldStatus').textContent = field
+        ? (languageCopy.fieldSelected || translations.en.fieldSelected)
+        : (languageCopy.chooseField || translations.en.chooseField);
+
+    const image = $('#guideCropImage');
+    const isOnion = /onion/i.test(crop);
+    if (image) {
+        image.src = isOnion
+            ? 'https://images.unsplash.com/photo-1683355739329-cea18ba93f02?auto=format&fit=crop&w=900&q=85'
+            : 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=85';
+        image.alt = field ? `${cropLabel} field` : 'Green agricultural fields';
+    }
+    $('#guideCropTitle').textContent = field ? `Growing ${cropLabel.toLowerCase()}` : 'Choose a field to begin';
+    $('#guideCropCopy').textContent = field
+        ? `A stage-by-stage companion for ${cropLabel.toLowerCase()} decisions, irrigation, and harvest planning.`
+        : 'Create or select a field profile to personalize this crop guide.';
+    $('#guideAskLabel').textContent = field ? `Ask about ${cropLabel.toLowerCase()}` : 'Choose a field first';
+    $('#guideStageLabel').textContent = field
+        ? (stage ? stage.toUpperCase() : 'GROWTH STAGE NOT SET')
+        : 'SELECT A FIELD';
+    updateFarmLocationLabels();
+}
+
 function saveSavedFields(fields) {
     localStorage.setItem('khetsathi-fields', JSON.stringify(fields.slice(0, 50)));
 }
@@ -1846,11 +1971,13 @@ function resetFieldForm() {
 function renderFieldProfiles() {
     const fields = getSavedFields();
     const selectedId = getSelectedFieldId();
+    renderActiveFieldPicker();
     $('#fieldCount').textContent = `${fields.length} field${fields.length === 1 ? '' : 's'}`;
     const cards = $('#fieldProfileCards');
     if (!cards) return;
     if (!fields.length) {
         cards.innerHTML = '<div class="field-empty">No fields saved yet.</div>';
+        renderSelectedFieldDashboard();
         return;
     }
     cards.innerHTML = fields.map((field) => `
@@ -1861,6 +1988,7 @@ function renderFieldProfiles() {
         </button>
     `).join('');
     refreshIcons();
+    renderSelectedFieldDashboard();
 }
 
 function openFieldProfile(fieldId = '') {
@@ -1876,6 +2004,7 @@ function openFieldProfile(fieldId = '') {
     $('#fieldAreaUnit').value = field.areaUnit;
     $('#fieldCrop').value = field.crop;
     $('#fieldVariety').value = field.variety;
+    $('#fieldStage').value = field.stage || '';
     $('#fieldSoil').value = field.soil;
     $('#fieldIrrigation').value = field.irrigation;
     $('#fieldSowing').value = field.sowing;
@@ -1895,6 +2024,7 @@ function saveFieldProfile(event) {
         areaUnit: $('#fieldAreaUnit').value,
         crop: $('#fieldCrop').value,
         variety: $('#fieldVariety').value.trim(),
+        stage: $('#fieldStage').value,
         soil: $('#fieldSoil').value,
         irrigation: $('#fieldIrrigation').value,
         sowing: $('#fieldSowing').value,
@@ -1908,6 +2038,7 @@ function saveFieldProfile(event) {
     localStorage.setItem('khetsathi-selected-field', id);
     openFieldProfile(id);
     renderFieldProfiles();
+    renderSelectedFieldDashboard();
 }
 
 function deleteFieldProfile() {
@@ -1918,18 +2049,20 @@ function deleteFieldProfile() {
     if (getSelectedFieldId() === id) localStorage.removeItem('khetsathi-selected-field');
     resetFieldForm();
     renderFieldProfiles();
+    renderSelectedFieldDashboard();
 }
 
 function getSelectedFieldContext() {
-    const field = getSavedFields().find((item) => item.id === getSelectedFieldId());
+    const field = getSelectedField();
     if (!field) return '';
-    return ` Selected field context: ${field.name}; crop ${field.crop}${field.variety ? ` (${field.variety})` : ''}; area ${field.area} ${field.areaUnit}; soil ${field.soil}; irrigation ${field.irrigation}; sowing date ${field.sowing || 'not set'}; location ${field.location || 'not set'}; notes ${field.notes || 'none'}.`;
+    return ` Selected field context: ${field.name}; crop ${field.crop}${field.variety ? ` (${field.variety})` : ''}; growth stage ${field.stage || 'not set'}; area ${field.area} ${field.areaUnit}; soil ${field.soil}; irrigation ${field.irrigation}; sowing date ${field.sowing || 'not set'}; location ${field.location || 'not set'}; notes ${field.notes || 'none'}.`;
 }
 
 function initializeExpertConsultation() {
-    const field = getSavedFields().find((item) => item.id === getSelectedFieldId());
+    const field = getSelectedField();
     if (!field) return;
     $('#expertCrop').value = field.crop || '';
+    $('#expertStage').value = field.stage || '';
     if (field.location) {
         const parts = field.location.split(/[,·]/).map((part) => part.trim()).filter(Boolean);
         $('#expertDistrict').value = parts[parts.length - 1] || field.location;
@@ -2487,10 +2620,21 @@ function setView(name) {
                         : name === 'alerts' ? 'alertsView'
                         : name === 'expert' ? 'expertView'
                         : name === 'plans' ? 'plansView'
+                        : name === 'business' ? 'businessView'
                     : 'chatView';
     $$('.view').forEach((view) => view.classList.toggle('active', view.id === viewId));
-    $$('.nav-item').forEach((button) => button.classList.toggle('active', button.dataset.view === name));
-    $$('.mobile-bottom-nav button').forEach((button) => button.classList.toggle('active', button.dataset.view === name));
+    $$('.nav-item').forEach((button) => {
+        const active = button.dataset.view === name;
+        button.classList.toggle('active', active);
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+    });
+    $$('.mobile-bottom-nav button').forEach((button) => {
+        const active = button.dataset.view === name;
+        button.classList.toggle('active', active);
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+    });
     const titleKey = name === 'history' ? 'chatHistory'
         : name === 'guide' ? 'cropGuide'
             : name === 'disease' ? 'diseaseDetection'
@@ -2507,12 +2651,38 @@ function setView(name) {
                     : name === 'alerts' ? 'weatherAlerts'
                     : name === 'expert' ? 'expertConsultation'
                     : name === 'plans' ? 'plansLabel'
+                    : name === 'business' ? 'businessLabel'
                     : 'newChat';
     $('#pageTitle').dataset.i18n = titleKey;
-    $('#pageTitle').textContent = translations[currentLanguage][titleKey] || translations.en[titleKey] || titleKey;
+    const resolvedTitle = translations[currentLanguage][titleKey] || translations.en[titleKey] || titleKey;
+    $('#pageTitle').textContent = resolvedTitle;
+    document.title = name === 'chat' ? 'KhetSathi | AI Crop Advisor for Farmers' : `${resolvedTitle} | KhetSathi`;
+    // The document, rather than #mainContent, owns the scroll position in this
+    // layout. Reset both so view changes always land at the start of the page
+    // on desktop, mobile, and browsers that expose a scrolling <main> element.
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    $('#mainContent').scrollTop = 0;
     if (name === 'admin') renderAdminDashboard();
+    if (name === 'business') renderBusinessView();
     closeMobileSidebar();
     refreshIcons();
+}
+
+function renderBusinessView() {
+    let fields = [];
+    try { fields = JSON.parse(localStorage.getItem('khetsathi-fields')) || []; } catch (error) { fields = []; }
+    const costs = getCostPlans ? getCostPlans() : [];
+    const sales = getSalePlanRecords ? getSalePlanRecords() : [];
+    const margin = sales.reduce((sum, item) => sum + (Number(item.net) || 0), 0) - costs.reduce((sum, item) => sum + (Number(item.total) || 0), 0);
+    $('#businessFields').textContent = fields.length;
+    $('#businessCosts').textContent = costs.length;
+    $('#businessSales').textContent = sales.length;
+    $('#businessMargin').textContent = Number.isFinite(margin) && margin ? `₹${Math.round(margin).toLocaleString('en-IN')}` : '₹—';
+    $('#businessNext').textContent = fields.length ? (sales.length ? 'Sell' : 'Price') : 'Plan';
+    $('#businessHeadline').textContent = fields.length ? `${fields.length} field${fields.length === 1 ? '' : 's'} ready for a better season` : 'Build your first field plan';
+    $('#businessSubhead').textContent = fields.length ? 'Use your saved records to decide what to buy, when to sell, and which partner to approach.' : 'Add a field and record costs to see your margin opportunity.';
 }
 
 async function sharePilotInterest(type) {
@@ -2589,8 +2759,12 @@ function closeMobileSidebar() {
     $('#sidebarScrim').classList.remove('visible');
 }
 
+function isCompactViewport() {
+    return window.matchMedia('(max-width: 850px)').matches;
+}
+
 function closeSidebar() {
-    if (window.matchMedia('(max-width: 600px)').matches) {
+    if (isCompactViewport()) {
         closeMobileSidebar();
         return;
     }
@@ -2605,11 +2779,13 @@ function isCoordinateLocationName(name) {
 }
 
 function updateFarmLocationLabels() {
+    const selectedField = getSelectedField();
+    const fieldLocation = selectedField?.location?.trim() || '';
     const placeName = currentLocation && !isCoordinateLocationName(currentLocation.name)
         ? currentLocation.name.trim()
         : '';
-    $('#farmLocationLabel').textContent = placeName || translations[currentLanguage].farmName;
-    $('#farmPhotoLocation').textContent = placeName || translations[currentLanguage].locationNotSet;
+    $('#farmLocationLabel').textContent = selectedField?.name || placeName || translations[currentLanguage].farmName;
+    $('#farmPhotoLocation').textContent = fieldLocation || placeName || translations[currentLanguage].locationNotSet;
 }
 
 async function findLocationName(latitude, longitude) {
@@ -3118,12 +3294,16 @@ async function getAssistantResponse(message, imageData, messages) {
 }
 
 async function sendMessage(text = $('#messageInput').value, imageOverride = null) {
+    if (messageRequestInFlight) return;
     const message = text.trim();
     const image = imageOverride || (attachedImage ? attachedImage.url : null);
     if (!message && !image) {
         $('#messageInput').focus();
         return;
     }
+    messageRequestInFlight = true;
+    $('#sendButton').disabled = true;
+    $('#sendButton').setAttribute('aria-busy', 'true');
     const detectedLanguage = detectMessageLanguage(message);
     if (currentLanguage === 'en' && detectedLanguage && translations[detectedLanguage]) translatePage(detectedLanguage);
     const userMessage = message || translations[currentLanguage].attachment;
@@ -3140,22 +3320,28 @@ async function sendMessage(text = $('#messageInput').value, imageOverride = null
     $('#chatStream').append(loadingRow);
     refreshIcons();
     $('#chatStream').scrollTop = $('#chatStream').scrollHeight;
-    let responseText;
     try {
-        responseText = await getAssistantResponse(userMessage, image, conversationMessages.slice(-10));
-    } catch {
-        responseText = translations[currentLanguage].assistantError;
+        let responseText;
+        try {
+            responseText = await getAssistantResponse(userMessage, image, conversationMessages.slice(-10));
+        } catch {
+            responseText = translations[currentLanguage].assistantError;
+        }
+        loadingRow.remove();
+        conversationMessages.push({ role: 'assistant', content: responseText });
+        const answer = appendMessage('assistant', responseText);
+        const note = document.createElement('div');
+        note.className = 'answer-note';
+        note.innerHTML = '<i data-lucide="info"></i><span></span>';
+        $('span', note).textContent = translations[currentLanguage].responseNote;
+        $('.message-body', answer).append(note);
+        refreshIcons();
+        saveHistory(userMessage);
+    } finally {
+        messageRequestInFlight = false;
+        $('#sendButton').disabled = false;
+        $('#sendButton').removeAttribute('aria-busy');
     }
-    loadingRow.remove();
-    conversationMessages.push({ role: 'assistant', content: responseText });
-    const answer = appendMessage('assistant', responseText);
-    const note = document.createElement('div');
-    note.className = 'answer-note';
-    note.innerHTML = '<i data-lucide="info"></i><span></span>';
-    $('span', note).textContent = translations[currentLanguage].responseNote;
-    $('.message-body', answer).append(note);
-    refreshIcons();
-    saveHistory(userMessage);
 }
 
 function saveHistory(message) {
@@ -3257,6 +3443,8 @@ $('#calendarReminderList')?.addEventListener('click', (event) => {
     });
 });
 $('#refreshMarketPrices')?.addEventListener('click', refreshMarketPrices);
+$('#marketState')?.addEventListener('change', updateMarketDistricts);
+updateMarketDistricts();
 $('#saleQuantity')?.addEventListener('input', renderSaleComparison);
 $('#saleOtherCosts')?.addEventListener('input', renderSaleComparison);
 $('#saleComparisonRows')?.addEventListener('input', renderSaleComparison);
@@ -3280,6 +3468,12 @@ $('#fieldProfileCards')?.addEventListener('click', (event) => {
     openFieldProfile(card.dataset.fieldId);
     renderFieldProfiles();
 });
+$('#activeFieldSelect')?.addEventListener('change', (event) => {
+    if (event.target.value) localStorage.setItem('khetsathi-selected-field', event.target.value);
+    else localStorage.removeItem('khetsathi-selected-field');
+    renderFieldProfiles();
+    initializeExpertConsultation();
+});
 $$('[data-alert-type]').forEach((input) => input.addEventListener('change', saveAlertPreferences));
 $('#refreshWeatherAlerts')?.addEventListener('click', refreshWeatherAlerts);
 $('#expertCaseForm')?.addEventListener('submit', prepareExpertSummary);
@@ -3293,6 +3487,10 @@ $('#locationButton').addEventListener('click', useCurrentLocation);
 $$('[data-view]').forEach((button) => button.addEventListener('click', () => {
     if (button.dataset.view === 'chat' && button.classList.contains('nav-item')) resetChat();
     else setView(button.dataset.view);
+}));
+$$('[data-business-action]').forEach((button) => button.addEventListener('click', () => {
+    const messages = { inputs: 'Input brief ready: use the Input-Cost Planner to turn this field into a supplier-ready demand list.', buyers: 'Harvest listing ready: use Market Prices and the selling planner to prepare quantity, timing, grade, and net-price details.', finance: 'Partner brief ready: export your field, cost, and yield records before approaching a lender, insurer, or FPO.' };
+    $('#businessStatus').textContent = messages[button.dataset.businessAction] || 'Brief ready.';
 }));
 $$('[data-prompt]').forEach((button) => button.addEventListener('click', () => sendMessage(button.dataset.prompt)));
 $('#sendButton').addEventListener('click', () => sendMessage());
@@ -3433,13 +3631,25 @@ $('#importAppDataInput').addEventListener('change', (event) => {
     if (event.target.files[0]) importAppData(event.target.files[0]);
 });
 $('#clearAppData').addEventListener('click', clearAppData);
+$('.photo-expand')?.addEventListener('click', () => {
+    const image = $('.farm-photo img');
+    if (!image?.src) return;
+    const popup = window.open(image.src, '_blank', 'noopener,noreferrer');
+    if (popup) popup.opener = null;
+});
 $('#startOnionChat').addEventListener('click', () => {
+    const field = getSelectedField();
+    if (!field) {
+        setView('fields');
+        resetFieldForm();
+        return;
+    }
     setView('chat');
-    sendMessage(translations[currentLanguage].askAboutOnion);
+    sendMessage(`Give practical guidance for my ${field.crop} field. Use my selected field details and ask for any missing observations before suggesting next steps.`);
 });
 $('#menuToggle').addEventListener('click', () => {
     $('.app-shell').classList.remove('sidebar-collapsed');
-    if (window.matchMedia('(max-width: 600px)').matches) {
+    if (isCompactViewport()) {
         $('#sidebar').classList.add('open');
         $('#sidebarScrim').classList.add('visible');
     }
@@ -3536,7 +3746,7 @@ document.addEventListener('keydown', (event) => {
         event.preventDefault();
         resetChat();
     }
-    if (event.key === 'Escape' && window.matchMedia('(max-width: 600px)').matches) closeMobileSidebar();
+    if (event.key === 'Escape' && isCompactViewport()) closeMobileSidebar();
 });
 
 translatePage(currentLanguage);
