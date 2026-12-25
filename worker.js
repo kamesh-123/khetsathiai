@@ -22,6 +22,20 @@ export default {
                 }
             });
         }
+        if (url.pathname === '/api/shops') {
+            if (request.method !== 'GET') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET' } });
+            if (!env.DB) return Response.json({ shops: [] });
+            const state = url.searchParams.get('state') || '';
+            const result = await env.DB.prepare("SELECT id, shop_name, village_taluka, phone_number, category, state FROM shops WHERE active = 1 AND (? = '' OR state = ?) ORDER BY shop_name LIMIT 50").bind(state, state).all();
+            return Response.json({ shops: result.results || [] });
+        }
+        if (url.pathname === '/api/csc-operators') {
+            if (request.method !== 'GET') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET' } });
+            if (!env.DB) return Response.json({ operators: [] });
+            const state = url.searchParams.get('state') || '';
+            const result = await env.DB.prepare("SELECT id, operator_name, village_taluka, phone_number, operator_type, state FROM csc_operators WHERE active = 1 AND (? = '' OR state = ?) ORDER BY operator_name LIMIT 50").bind(state, state).all();
+            return Response.json({ operators: result.results || [] });
+        }
         if (url.pathname === '/api/chat') {
             if (request.method !== 'POST') {
                 return new Response('Method not allowed', {

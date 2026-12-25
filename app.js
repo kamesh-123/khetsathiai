@@ -1600,6 +1600,35 @@ function saveCalendarReminder() {
     renderCalendarReminders();
 }
 
+function getCropCycle() { try { return JSON.parse(localStorage.getItem('khetsathi-crop-cycle')) || null; } catch { return null; } }
+function renderDailyCoach() {
+    const cycle = getCropCycle(), title = $('#dailyCoachTitle'), task = $('#dailyCoachTask'), play = $('#playDailyCoach');
+    if (!title || !task) return;
+    if (!cycle) { play.hidden = true; return; }
+    const start = new Date(`${cycle.startDate}T00:00:00`), today = new Date(); today.setHours(0,0,0,0);
+    const day = Math.max(1, Math.floor((today - start) / 86400000) + 1), plan = CROP_CALENDAR[cycle.crop]?.[cycle.season] || [];
+    const item = plan[Math.min(day - 1, Math.max(plan.length - 1, 0))] || 'Check your crop, soil moisture, and weather today';
+    const action = item.includes(':') ? item.split(': ', 2)[1] : item;
+    title.textContent = `${cycle.crop} · Day ${day}`; task.textContent = action; play.hidden = false;
+    play.dataset.speech = `Namaskar. Today is day ${day} of your ${cycle.crop} crop cycle. ${action}. Check local weather and your field before taking action.`;
+    $('#cycleStartDate').value = cycle.startDate; $('#cycleReminderTime').value = cycle.time || '07:00';
+}
+function saveCropCycle() {
+    const startDate = $('#cycleStartDate')?.value; if (!startDate) { $('#cycleStartDate')?.focus(); return; }
+    localStorage.setItem('khetsathi-crop-cycle', JSON.stringify({ startDate, time: $('#cycleReminderTime').value, crop: $('#calendarCrop').value, season: $('#calendarSeason').value, state: $('#calendarState').value }));
+    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); renderDailyCoach();
+}
+const FALLBACK_SHOPS = [{ shop_name: 'Kisan Seva Kendra', village_taluka: 'Pune Taluka', phone_number: '919876543210' }, { shop_name: 'Maha Agro Centre', village_taluka: 'Nashik Taluka', phone_number: '919812345678' }];
+let krishiShops = FALLBACK_SHOPS;
+async function loadKrishiShops() { const select = $('#krishiShopSelect'); if (!select) return; try { const response = await fetch(`/api/shops?state=${encodeURIComponent($('#calendarState')?.value || '')}`); const data = await response.json(); if (data.shops?.length) krishiShops = data.shops; } catch {} select.innerHTML = krishiShops.map((shop, i) => `<option value="${i}">${shop.shop_name} · ${shop.village_taluka}</option>`).join(''); }
+function askKrishiKendra() { const shop = krishiShops[Number($('#krishiShopSelect')?.value) || 0]; if (!shop) return; const task = $('#dailyCoachTask')?.textContent || 'aaj ka crop calendar task'; const message = `Namaste ${shop.shop_name}, KhetSathi calendar ke hisaab se aaj ${$('#calendarCrop')?.value || 'fasal'} ke liye: ${task}. Kripya current rate, stock aur approved product batayein. Gaon/Taluka: ${shop.village_taluka}. Dhanyavaad.`; window.open(`https://wa.me/${String(shop.phone_number).replace(/\D/g, '')}?text=${encodeURIComponent(message)}`, '_blank', 'noopener'); }
+function runDailyCoachNotification() {
+    const cycle = getCropCycle(); if (!cycle) return; const now = new Date();
+    if (`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}` !== (cycle.time || '07:00')) return;
+    const key = `khetsathi-coach-${new Date().toISOString().slice(0,10)}`; if (localStorage.getItem(key)) return; localStorage.setItem(key, '1');
+    if ('Notification' in window && Notification.permission === 'granted') new Notification(`KhetSathi · ${cycle.crop}`, { body: $('#dailyCoachTask')?.textContent || 'Check your crop today.', icon: 'pitch-hero.png' });
+}
+
 function formatMarketPrice(value) {
     return `₹${Number(value).toLocaleString('en-IN')}`;
 }
@@ -1920,6 +1949,8 @@ function renderActiveFieldPicker() {
 function renderSelectedFieldDashboard() {
     renderActiveFieldPicker();
     const field = getSelectedField();
+    const setupCallout = $('#fieldSetupCallout');
+    if (setupCallout) setupCallout.hidden = Boolean(field);
     const days = getFieldDays(field);
     const stage = field?.stage || '';
     const crop = field?.crop || '';
@@ -2394,11 +2425,11 @@ function renderCommunityReports() {
 }
 
 const GOVERNMENT_SCHEMES = [
-    { category: 'income', name: 'PM-KISAN', summary: 'Central income-support benefit for eligible landholding farmer families.', link: 'https://pmkisan.gov.in/', source: 'PM-KISAN official portal' },
-    { category: 'insurance', name: 'Pradhan Mantri Fasal Bima Yojana', summary: 'Crop insurance for notified crops against eligible yield and other risks.', link: 'https://pmfby.gov.in/', source: 'PMFBY official portal' },
-    { category: 'credit', name: 'Kisan Credit Card', summary: 'Working-credit support through participating banks for farming needs.', link: 'https://www.myscheme.gov.in/schemes/kcc', source: 'MyScheme information portal' },
-    { category: 'irrigation', name: 'PMKSY / Per Drop More Crop', summary: 'Micro-irrigation and water-use-efficiency support, subject to state implementation.', link: 'https://pmksy.gov.in/', source: 'PMKSY official portal' },
-    { category: 'insurance', name: 'Weather-based crop insurance', summary: 'Insurance linked to weather indices in notified areas and crop seasons.', link: 'https://pmfby.gov.in/', source: 'PMFBY official portal' }
+    { category: 'income', name: 'PM-KISAN', summary: 'Central income-support benefit for eligible landholding farmer families.', documents: 'Aadhaar, bank passbook, land record / 7-12 Utara', link: 'https://pmkisan.gov.in/', source: 'PM-KISAN official portal' },
+    { category: 'insurance', name: 'Pradhan Mantri Fasal Bima Yojana', summary: 'Crop insurance for notified crops against eligible yield and other risks.', documents: 'Aadhaar, bank passbook, land record / 7-12 Utara, sowing details', link: 'https://pmfby.gov.in/', source: 'PMFBY official portal' },
+    { category: 'credit', name: 'Kisan Credit Card', summary: 'Working-credit support through participating banks for farming needs.', documents: 'Aadhaar, PAN, bank passbook, land record / 7-12 Utara', link: 'https://www.myscheme.gov.in/schemes/kcc', source: 'MyScheme information portal' },
+    { category: 'irrigation', name: 'PMKSY / Per Drop More Crop', summary: 'Micro-irrigation and water-use-efficiency support, subject to state implementation.', documents: 'Aadhaar, bank passbook, land record / 7-12 Utara, quotation', link: 'https://pmksy.gov.in/', source: 'PMKSY official portal' },
+    { category: 'insurance', name: 'Weather-based crop insurance', summary: 'Insurance linked to weather indices in notified areas and crop seasons.', documents: 'Aadhaar, bank passbook, land record / 7-12 Utara', link: 'https://pmfby.gov.in/', source: 'PMFBY official portal' }
 ];
 
 const SCHEME_SEARCH_INDEX = createSearchIndex(
@@ -2418,13 +2449,21 @@ function renderSchemes() {
     $('#schemeList').innerHTML = schemes.length ? schemes.map((scheme) => `
         <article class="scheme-card">
             <span class="scheme-category">${escapeHtml(scheme.category)}</span>
-            <h2>${escapeHtml(scheme.name)}</h2>
-            <p>${escapeHtml(scheme.summary)}</p>
+            <h2>${escapeHtml(scheme.name)}</h2><button class="listen-button scheme-listen" type="button" data-speak="${escapeHtml(`${scheme.name}. ${scheme.summary}. जरूरी कागज़: ${scheme.documents || 'आधार, बैंक पासबुक और जमीन का कागज़'}`)}" aria-label="योजना की जानकारी सुनें"><i data-lucide="volume-2"></i><span>सुनें</span></button>
+            <p>${escapeHtml(scheme.summary)}</p><div class="scheme-documents"><strong>Zaroori Documents</strong><span>${escapeHtml(scheme.documents || 'Aadhaar, bank passbook, land record')}</span></div>
             <a class="outline-action" href="${scheme.link}" target="_blank" rel="noopener noreferrer">Open official portal <i data-lucide="external-link"></i></a>
             <small>${escapeHtml(scheme.source)}</small>
         </article>`).join('') : '<p class="scheme-empty">No matching scheme found.</p>';
     refreshIcons();
 }
+const FALLBACK_CSC = [{ operator_name: 'Sahyog CSC Centre', village_taluka: 'Pune Taluka', phone_number: '919876543210', operator_type: 'CSC' }, { operator_name: 'Maha e-Seva Kendra', village_taluka: 'Nashik Taluka', phone_number: '919812345678', operator_type: 'Maha e-Seva' }];
+let cscOperators = FALLBACK_CSC;
+async function loadCscOperators() { const select = $('#cscOperatorSelect'); if (!select) return; try { const response = await fetch(`/api/csc-operators?state=${encodeURIComponent($('#calendarState')?.value || '')}`); const data = await response.json(); if (data.operators?.length) cscOperators = data.operators; } catch {} select.innerHTML = cscOperators.map((item, i) => `<option value="${i}">${item.operator_name} · ${item.village_taluka}</option>`).join(''); }
+function selectedScheme() { const query = createSearchQuery($('#schemeSearch')?.value || ''); return GOVERNMENT_SCHEMES.find((scheme) => query(scheme) > 0) || GOVERNMENT_SCHEMES[0]; }
+function speakText(text) { if (!('speechSynthesis' in window)) return; window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(text); utterance.lang = currentLanguage === 'hi' ? 'hi-IN' : 'en-IN'; utterance.rate = 0.85; window.speechSynthesis.speak(utterance); }
+document.addEventListener('click', (event) => { const button = event.target.closest('[data-speak]'); if (button) speakText(button.dataset.speak); });
+function askCscWhatsapp() { const operator = cscOperators[Number($('#cscOperatorSelect')?.value) || 0]; const scheme = selectedScheme(); if (!operator || !scheme) return; const message = `Namaste ${operator.operator_name}, mujhe ${scheme.name} ka form bharwana hai. Kripya eligibility, zaroori documents aur charges batayein. Documents: ${scheme.documents}. Gaon/Taluka: ${operator.village_taluka}.`; window.open(`https://wa.me/${String(operator.phone_number).replace(/\D/g, '')}?text=${encodeURIComponent(message)}`, '_blank', 'noopener'); }
+function callCsc() { const operator = cscOperators[Number($('#cscOperatorSelect')?.value) || 0]; if (operator) window.location.href = `tel:${String(operator.phone_number).replace(/\D/g, '')}`; }
 
 const YIELD_RECORDS_KEY = 'khetsathi-yield-records';
 
@@ -3428,6 +3467,12 @@ $('#calendarCrop')?.addEventListener('change', (event) => {
     renderCropCalendar();
 });
 $('#saveCalendarReminder')?.addEventListener('click', saveCalendarReminder);
+$('#saveCropCycle')?.addEventListener('click', saveCropCycle);
+$('#askKrishiKendra')?.addEventListener('click', askKrishiKendra);
+$('#calendarState')?.addEventListener('change', loadKrishiShops);
+$('#askCscWhatsapp')?.addEventListener('click', askCscWhatsapp);
+$('#callCsc')?.addEventListener('click', callCsc);
+$('#playDailyCoach')?.addEventListener('click', (event) => speakReply(event.currentTarget.dataset.speech, event.currentTarget));
 $('#calendarReminderList')?.addEventListener('click', (event) => {
     const button = event.target.closest('[data-reminder-index]');
     if (!button) return;
@@ -3458,6 +3503,11 @@ $('#savedSalePlans')?.addEventListener('click', (event) => {
     renderSavedSalePlans();
 });
 $('#addFieldButton')?.addEventListener('click', resetFieldForm);
+$('#setupFieldButton')?.addEventListener('click', () => {
+    setView('fields');
+    resetFieldForm();
+    $('#fieldName')?.focus();
+});
 $('#resetFieldForm')?.addEventListener('click', resetFieldForm);
 $('#fieldProfileForm')?.addEventListener('submit', saveFieldProfile);
 $('#deleteFieldButton')?.addEventListener('click', deleteFieldProfile);
@@ -3753,6 +3803,10 @@ translatePage(currentLanguage);
 initializeCropGuide();
 initializeEmergencyGuide();
 renderCropCalendar();
+loadKrishiShops();
+loadCscOperators();
+renderDailyCoach();
+setInterval(runDailyCoachNotification, 30000);
 renderCalendarReminders();
 renderMarketPrices();
 renderSavedSalePlans();
@@ -3800,3 +3854,13 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         });
     });
 }
+
+// Keep the branded splash visible briefly while the app prepares its first view.
+window.setTimeout(() => {
+    const splash = document.getElementById('splashScreen');
+    const appShell = document.getElementById('appShell');
+    if (appShell) appShell.removeAttribute('aria-hidden');
+    if (splash) {
+        splash.addEventListener('animationend', () => splash.remove(), { once: true });
+    }
+}, 2000);

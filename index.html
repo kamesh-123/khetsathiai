@@ -16,8 +16,13 @@
 </head>
 
 <body>
+    <section class="splash-screen" id="splashScreen" role="status" aria-label="Loading KhetSathi">
+        <div class="splash-mark" aria-hidden="true"><i data-lucide="sprout"></i></div>
+        <div class="splash-name">khet<span>sathi</span></div>
+        <p>AI for Indian farmers</p>
+    </section>
     <a class="skip-link" href="#mainContent">Skip to main content</a>
-    <div class="app-shell">
+    <div class="app-shell" id="appShell" aria-hidden="true">
         <aside class="sidebar" id="sidebar">
             <div class="brand-row">
                 <div class="brand-mark"><i data-lucide="sprout"></i></div>
@@ -25,7 +30,7 @@
                 <button class="icon-button mobile-close" id="closeSidebar" aria-label="Close navigation"><i data-lucide="x"></i></button>
             </div>
 
-            <div class="nav-group-label" data-i18n="workspace">WORKSPACE</div>
+            <div class="nav-group-label" data-i18n="workspace">START HERE</div>
             <nav class="primary-nav" aria-label="Main navigation">
                 <button class="nav-item active" data-view="chat"><i data-lucide="square-pen"></i><span data-i18n="newChat">New Chat</span><kbd>⌘ K</kbd></button>
                 <button class="nav-item" data-view="history"><i data-lucide="clock-3"></i><span data-i18n="chatHistory">Chat History</span></button>
@@ -163,6 +168,11 @@
                                     class="photo-expand" type="button" aria-label="Open field photo in a new tab" title="Open field photo"><i data-lucide="expand"></i></button>
                             </div>
                             <div class="crop-summary">
+                                <div class="field-setup-callout" id="fieldSetupCallout">
+                                    <div class="field-setup-icon"><i data-lucide="sparkles"></i></div>
+                                    <div><strong>Make this your farm</strong><p>Add one field to unlock crop-specific advice, weather context, and reminders.</p></div>
+                                    <button class="solid-action compact-action" id="setupFieldButton" type="button">Set up field <i data-lucide="arrow-right"></i></button>
+                                </div>
                                 <div class="crop-title-row">
                                     <div class="crop-icon"><i data-lucide="wheat"></i></div>
                                     <div><span class="eyebrow" data-i18n="currentCrop">CURRENT CROP</span>
@@ -344,6 +354,8 @@
                                 <option value="Kharif">Kharif</option><option value="Rabi">Rabi</option><option value="Zaid">Zaid</option>
                             </select></label>
                         </div>
+                        <div class="daily-coach-card" id="dailyCoachCard"><div class="daily-coach-avatar" aria-hidden="true">🌱</div><div class="daily-coach-copy"><span class="eyebrow">DAILY CROP COACH</span><h2 id="dailyCoachTitle">Set your crop cycle</h2><p id="dailyCoachTask">Choose a start date and time for daily voice guidance.</p></div><div class="daily-coach-actions"><label><span>Cycle start</span><input id="cycleStartDate" type="date"></label><label><span>Voice time</span><input id="cycleReminderTime" type="time" value="07:00"></label><button class="solid-action" id="saveCropCycle" type="button"><i data-lucide="bell-plus"></i><span>Start daily coach</span></button><button class="icon-button" id="playDailyCoach" type="button" aria-label="Play today's crop advice" hidden><i data-lucide="volume-2"></i></button></div></div>
+                        <div class="krishi-connect" id="krishiConnect" aria-label="Connect with a local Krishi Kendra"><div><span class="eyebrow">LOCAL INPUT SUPPORT</span><h2>Rate aur availability poochhein</h2><p>Apne nazdeeki Krishi Kendra ko aaj ke calendar task ka WhatsApp message bhejein.</p></div><div class="krishi-connect-actions"><label><span>Krishi Kendra</span><select id="krishiShopSelect"><option>Nearby shops load ho rahe hain...</option></select></label><button class="solid-action" id="askKrishiKendra" type="button"><i data-lucide="message-circle"></i><span>Nazdeeki Krishi Kendra se Rate Poochein (WhatsApp)</span></button></div></div>
                         <div class="calendar-summary" id="calendarSummary"></div>
                         <div class="calendar-timeline" id="calendarTimeline"></div>
                         <div class="calendar-reminders">
@@ -508,6 +520,7 @@
                             <article><i data-lucide="handshake"></i><span>Pilot leads</span><strong id="adminPilotLeadCount">0</strong></article>
                         </div>
                         <div class="admin-note"><i data-lucide="shield-check"></i><div><strong data-i18n="adminPrivacyTitle">Private pilot metrics</strong><p data-i18n="adminPrivacyCopy">Counts are calculated in this browser and reset only if the stored records or browser data are cleared.</p></div></div>
+                        <div class="admin-users-card"><div class="admin-users-heading"><div><span class="eyebrow">LOCAL ACCOUNTS</span><h2>Registered users</h2></div><button class="outline-action" id="refreshUsersButton" type="button"><i data-lucide="refresh-cw"></i><span>Refresh</span></button></div><p id="usersStatus" class="admin-users-status" role="status">Sign in as the configured admin to view account users.</p><div class="admin-users-table-wrap"><table class="admin-users-table"><thead><tr><th>Name</th><th>Email</th><th>Joined</th></tr></thead><tbody id="usersTableBody"></tbody></table></div></div>
                         <div class="service-status-grid" aria-label="Service setup status">
                             <article><span>AI advisory</span><strong id="adminAiStatus">Checking...</strong></article>
                             <article><span>Official market API</span><strong id="adminMarketStatus">Checking...</strong></article>
@@ -554,10 +567,11 @@
                 <section class="view secondary-view" id="schemesView">
                     <div class="secondary-inner schemes-inner">
                         <div class="page-kicker"><i data-lucide="landmark"></i><span data-i18n="schemesOverview">OFFICIAL BENEFITS</span></div>
-                        <h1 data-i18n="governmentSchemes">Government Schemes</h1>
+                        <h1 data-i18n="governmentSchemes">सरकारी मदद</h1>
                         <p class="secondary-lead" data-i18n="schemesLead">Start with official government portals for PM-Kisan, crop insurance, farm credit, and state benefits. Eligibility and application dates must be confirmed on the current portal.</p>
-                        <div class="scheme-tools"><label><span data-i18n="schemeSearch">Search schemes</span><input id="schemeSearch" type="search" placeholder="Search crop insurance or loan"></label><label><span data-i18n="schemeCategory">Category</span><select id="schemeCategory"><option value="all">All</option><option value="income">Income support</option><option value="insurance">Insurance</option><option value="credit">Credit</option><option value="irrigation">Irrigation</option></select></label></div>
+                        <div class="simple-help"><button class="listen-button" type="button" data-speak="सरकारी योजना चुनें। जरूरी कागज़ देखें। फॉर्म भरने के लिए CSC केंद्र से बात करें।"><i data-lucide="volume-2"></i><span>सुनकर समझें</span></button><span>योजना चुनें और नीचे हरे बटन को दबाएँ</span></div><div class="scheme-tools"><label><span data-i18n="schemeSearch">योजना खोजें</span><input id="schemeSearch" type="search" placeholder="नाम बोलकर या लिखकर खोजें"></label><label><span data-i18n="schemeCategory">वर्ग</span><select id="schemeCategory"><option value="all">सभी योजनाएँ</option><option value="income">पैसे की मदद</option><option value="insurance">फसल बीमा</option><option value="credit">कर्ज़</option><option value="irrigation">पानी</option></select></label></div>
                         <div class="scheme-list" id="schemeList"></div>
+                        <div class="csc-connect" id="cscConnect"><div><span class="eyebrow">APPLICATION SUPPORT</span><h2>Form bharne mein madad chahiye?</h2><p>Selected scheme ke documents lekar nearby CSC / Maha e-Seva Kendra se judein.</p></div><div class="csc-connect-actions"><label><span>CSC / Maha e-Seva Kendra</span><select id="cscOperatorSelect"><option>Operators load ho rahe hain...</option></select></label><button class="solid-action" id="askCscWhatsapp" type="button"><i data-lucide="message-circle"></i><span>WhatsApp</span></button><button class="outline-action" id="callCsc" type="button"><i data-lucide="phone"></i><span>Call</span></button></div></div>
                         <div class="scheme-disclaimer"><i data-lucide="shield-check"></i><span data-i18n="schemeDisclaimer">KhetSathi does not determine eligibility or submit applications. Use official services and verify notices with your district agriculture office or bank.</span></div>
                     </div>
                 </section>
