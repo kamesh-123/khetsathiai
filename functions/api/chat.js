@@ -287,6 +287,15 @@ export async function onRequestPost({ request, env }) {
         })
     ];
 
+    if (env.DB) {
+        try {
+            const row = await env.DB.prepare('INSERT INTO ai_usage VALUES (?,1) ON CONFLICT(day) DO UPDATE SET n=n+1 RETURNING n').bind(new Date().toISOString().slice(0, 10)).first();
+            if (row.n > Number(env.AI_DAILY_LIMIT || 300)) return jsonResponse({ error: 'Today\'s AI limit is reached. Please try again tomorrow.' }, 429);
+        } catch (error) {
+            console.error('AI usage counter failed:', error);
+        }
+    }
+
     try {
         const result = await env.AI.run(MODEL_ID, {
             messages: modelMessages,

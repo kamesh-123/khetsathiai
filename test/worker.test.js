@@ -24,3 +24,7 @@ test('password hashing stays within the Workers limit', async () => {
     assert.ok(iterations <= 100000);
 });
 test('account data requires login', async () => assert.equal((await call('/api/data', { DB: {} })).status, 401));
+test('AI daily limit blocks further calls', async () => {
+    const env = { AI: { run: async () => { throw new Error('must not run'); } }, DB: { prepare: () => ({ bind: () => ({ first: async () => ({ n: 301 }) }) }) } };
+    assert.equal((await call('/api/chat', env, post({ messages: [{ role: 'user', content: 'hi' }] }))).status, 429);
+});

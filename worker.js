@@ -5,7 +5,7 @@ import { onRequestAuth } from './functions/api/auth.js';
 
 import { onRequestData } from './functions/api/data.js';
 
-const LIMITS = { '/api/data': 'API_LIMITER', '/api/chat': 'CHAT_LIMITER', '/api/auth/login': 'AUTH_LIMITER', '/api/auth/signup': 'AUTH_LIMITER', '/api/market-prices': 'API_LIMITER', '/api/reverse-geocode': 'API_LIMITER' };
+const LIMITS = { '/api/data': 'API_LIMITER', '/api/chat': 'CHAT_LIMITER', '/api/auth/login': 'AUTH_LIMITER', '/api/auth/signup': 'AUTH_LIMITER', '/api/auth/reset': 'AUTH_LIMITER', '/api/auth/delete': 'AUTH_LIMITER', '/api/market-prices': 'API_LIMITER', '/api/reverse-geocode': 'API_LIMITER' };
 
 export default {
     async fetch(request, env) {
