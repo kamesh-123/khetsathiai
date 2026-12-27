@@ -23,3 +23,4 @@ test('password hashing stays within the Workers limit', async () => {
     assert.equal(res.status, 200);
     assert.ok(iterations <= 100000);
 });
+test('account data requires login', async () => assert.equal((await call('/api/data', { DB: {} })).status, 401));

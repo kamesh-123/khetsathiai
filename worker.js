@@ -3,7 +3,9 @@ import { onRequestMarketPost } from './functions/api/market-prices.js';
 import { onRequestGet as onRequestReverseGeocode } from './functions/api/reverse-geocode.js';
 import { onRequestAuth } from './functions/api/auth.js';
 
-const LIMITS = { '/api/chat': 'CHAT_LIMITER', '/api/auth/login': 'AUTH_LIMITER', '/api/auth/signup': 'AUTH_LIMITER', '/api/market-prices': 'API_LIMITER', '/api/reverse-geocode': 'API_LIMITER' };
+import { onRequestData } from './functions/api/data.js';
+
+const LIMITS = { '/api/data': 'API_LIMITER', '/api/chat': 'CHAT_LIMITER', '/api/auth/login': 'AUTH_LIMITER', '/api/auth/signup': 'AUTH_LIMITER', '/api/market-prices': 'API_LIMITER', '/api/reverse-geocode': 'API_LIMITER' };
 
 export default {
     async fetch(request, env) {
@@ -77,6 +79,7 @@ async function route(request, env) {
             }
             return Response.json({ configured: Boolean(env.DB) }, { headers: { 'cache-control': 'no-store' } });
         }
+        if (url.pathname === '/api/data') return onRequestData({ request, env });
         if (url.pathname.startsWith('/api/auth/')) return onRequestAuth({ request, env });
         if (url.pathname === '/api/reverse-geocode') {
             if (request.method !== 'GET') {

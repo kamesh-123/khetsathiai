@@ -10,7 +10,7 @@ async function passwordHash(password, salt = b64(crypto.getRandomValues(new Uint
 }
 function setCookie(value, age) { return `ks_session=${value}; Max-Age=${age}; Path=/; HttpOnly; SameSite=Lax; Secure`; }
 function token(request) { return request.headers.get('cookie')?.match(/(?:^|; )ks_session=([^;]+)/)?.[1] || ''; }
-async function userFor(request, env) {
+export async function userFor(request, env) {
   const raw = token(request); if (!raw) return null;
   return env.DB.prepare('SELECT u.id,u.email,u.full_name,s.id session_id FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?').bind(await digest(raw), new Date().toISOString()).first();
 }

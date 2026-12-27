@@ -168,7 +168,7 @@ const translations = {
         accountAndSync: 'Account & Sync',
         syncShort: 'Sync',
         syncOverview: 'PRIVATE DEVICE BACKUP',
-        syncLead: 'Sign in with Supabase if you have an account. Saved fields, plans, alerts, diagnosis history, and community observations remain on this device; signing in does not sync them to the cloud.',
+        syncLead: 'Records are saved on this device. Log in to back them up to your account and restore them on another device.',
         syncExportTitle: 'Export data',
         syncExportCopy: 'Download a JSON backup file for this browser.',
         exportData: 'Export backup',

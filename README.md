@@ -87,7 +87,7 @@ Cloudflare currently includes 10,000 Workers AI Neurons per day on the Free plan
 - The input-cost planner and yield/profit tracker estimate field budgets and seasonal results locally.
 - Government scheme pages link to official portals without claiming eligibility or submitting applications.
 - Community reports remain in browser storage and are not publicly published.
-- Sign-up and login use first-party D1 accounts; app records remain on the device and are not synced to the account.
+- Sign-up and login use first-party D1 accounts; app records can be backed up to and restored from the account on request (D1 `user_data` table).
 - Account and sync provides JSON export/import and local data clearing.
 - The admin dashboard summarizes only local saved-record counts.
 
@@ -141,7 +141,7 @@ cmd /c npx wrangler d1 migrations apply khetsathi-auth --local
 cmd /c npx wrangler dev
 ```
 
-Without the D1 binding, the app still loads, but sign-up and login report that account setup is incomplete. Signing in does not sync local farm records; JSON export/import remains the backup mechanism.
+Without the D1 binding, the app still loads, but sign-up and login report that account setup is incomplete. Signed-in users can manually back up and restore farm records; nothing syncs automatically.
 
 ## Local preview
 
