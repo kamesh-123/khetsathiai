@@ -1,6 +1,6 @@
 // Bump this whenever a cached app asset changes so returning users receive the
 // current UI instead of an older offline copy.
-const CACHE_NAME = 'khetsathi-offline-v14';
+const CACHE_NAME = 'khetsathi-offline-v18';
 const OFFLINE_ASSETS = [
     '/',
     '/index.html',
@@ -31,16 +31,17 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
     if (url.pathname.startsWith('/api/')) return;
 
+    if (url.origin !== self.location.origin) return;
+
+    // Network first so users get fixes; cache is the offline fallback.
     event.respondWith(
-        caches.match(event.request).then((cached) => {
-            if (cached) return cached;
-            return fetch(event.request).then((response) => {
-                if (response.ok && url.origin === self.location.origin) {
-                    const copy = response.clone();
-                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-                }
-                return response;
-            }).catch(() => caches.match('/index.html'));
-        })
+        fetch(event.request).then((response) => {
+            if (response.ok) {
+                const copy = response.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            }
+            return response;
+        }).catch(async () => (await caches.match(event.request))
+            || (event.request.mode === 'navigate' ? caches.match('/index.html') : Response.error()))
     );
 });

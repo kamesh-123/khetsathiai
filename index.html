@@ -10,9 +10,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script src="app.js" defer></script>
     <script src="auth.js" defer></script>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#1f5c3a">
+    <link rel="apple-touch-icon" href="/icon-192.png">
 </head>
 
 <body>
@@ -541,7 +544,9 @@
                         </div>
                         <p class="sync-status" id="syncStatus" role="status" aria-live="polite"></p>
                     </div>
-                </section>
+                <div class="account-cloud"><h3>Account backup</h3><p>Log in to save your records, including crop photo history, to KhetSathi's database.</p>
+<button class="outline-action" id="cloudBackup" type="button">Back up to account</button> <button class="outline-action" id="cloudRestore" type="button">Restore</button> <button class="outline-action" id="cloudDelete" type="button">Delete backup</button><p id="cloudStatus" role="status"></p><h3>Delete account</h3><input id="deletePassword" type="password" placeholder="Your password" autocomplete="current-password"> <button class="outline-action" id="deleteAccount" type="button">Delete my account</button><p><a href="/privacy.html">Privacy policy</a></p></div>
+</section>
                 <section class="view secondary-view" id="communityView">
                     <div class="secondary-inner community-inner">
                         <div class="page-kicker"><i data-lucide="messages-square"></i><span data-i18n="communityOverview">NEIGHBORHOOD FIELD WATCH</span></div>
@@ -802,6 +807,7 @@
         <div class="auth-tabs" role="group" aria-label="Choose account action">
             <button type="button" data-auth-mode="login" aria-pressed="true">Log in</button>
             <button type="button" data-auth-mode="signup" aria-pressed="false">Sign up</button>
+            <button type="button" data-auth-mode="reset" aria-pressed="false">Forgot password</button>
         </div>
         <form id="authForm">
             <label id="authNameField" hidden>
@@ -811,6 +817,10 @@
             <label>
                 <span>Email</span>
                 <input id="authFormEmail" type="email" autocomplete="email" required>
+            </label>
+            <label id="authCodeField" hidden>
+                <span>Recovery code</span>
+                <input id="authCode" type="text" autocomplete="off" maxlength="32">
             </label>
             <label>
                 <span>Password</span>

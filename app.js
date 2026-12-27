@@ -168,7 +168,7 @@ const translations = {
         accountAndSync: 'Account & Sync',
         syncShort: 'Sync',
         syncOverview: 'PRIVATE DEVICE BACKUP',
-        syncLead: 'Sign in with Supabase if you have an account. Saved fields, plans, alerts, diagnosis history, and community observations remain on this device; signing in does not sync them to the cloud.',
+        syncLead: 'Records are saved on this device. Log in to back them up to your account and restore them on another device.',
         syncExportTitle: 'Export data',
         syncExportCopy: 'Download a JSON backup file for this browser.',
         exportData: 'Export backup',
@@ -1618,9 +1618,9 @@ function saveCropCycle() {
     localStorage.setItem('khetsathi-crop-cycle', JSON.stringify({ startDate, time: $('#cycleReminderTime').value, crop: $('#calendarCrop').value, season: $('#calendarSeason').value, state: $('#calendarState').value }));
     if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); renderDailyCoach();
 }
-const FALLBACK_SHOPS = [{ shop_name: 'Kisan Seva Kendra', village_taluka: 'Pune Taluka', phone_number: '919876543210' }, { shop_name: 'Maha Agro Centre', village_taluka: 'Nashik Taluka', phone_number: '919812345678' }];
+const FALLBACK_SHOPS = [];
 let krishiShops = FALLBACK_SHOPS;
-async function loadKrishiShops() { const select = $('#krishiShopSelect'); if (!select) return; try { const response = await fetch(`/api/shops?state=${encodeURIComponent($('#calendarState')?.value || '')}`); const data = await response.json(); if (data.shops?.length) krishiShops = data.shops; } catch {} select.innerHTML = krishiShops.map((shop, i) => `<option value="${i}">${shop.shop_name} · ${shop.village_taluka}</option>`).join(''); }
+async function loadKrishiShops() { const select = $('#krishiShopSelect'); if (!select) return; try { const response = await fetch(`/api/shops?state=${encodeURIComponent($('#calendarState')?.value || '')}`); const data = await response.json(); krishiShops = data.shops || []; } catch {} select.innerHTML = krishiShops.map((shop, i) => `<option value="${i}">${escapeHtml(shop.shop_name)} · ${escapeHtml(shop.village_taluka)}</option>`).join('') || '<option value="">No verified contacts yet</option>'; }
 function askKrishiKendra() { const shop = krishiShops[Number($('#krishiShopSelect')?.value) || 0]; if (!shop) return; const task = $('#dailyCoachTask')?.textContent || 'aaj ka crop calendar task'; const message = `Namaste ${shop.shop_name}, KhetSathi calendar ke hisaab se aaj ${$('#calendarCrop')?.value || 'fasal'} ke liye: ${task}. Kripya current rate, stock aur approved product batayein. Gaon/Taluka: ${shop.village_taluka}. Dhanyavaad.`; window.open(`https://wa.me/${String(shop.phone_number).replace(/\D/g, '')}?text=${encodeURIComponent(message)}`, '_blank', 'noopener'); }
 function runDailyCoachNotification() {
     const cycle = getCropCycle(); if (!cycle) return; const now = new Date();
@@ -2456,9 +2456,9 @@ function renderSchemes() {
         </article>`).join('') : '<p class="scheme-empty">No matching scheme found.</p>';
     refreshIcons();
 }
-const FALLBACK_CSC = [{ operator_name: 'Sahyog CSC Centre', village_taluka: 'Pune Taluka', phone_number: '919876543210', operator_type: 'CSC' }, { operator_name: 'Maha e-Seva Kendra', village_taluka: 'Nashik Taluka', phone_number: '919812345678', operator_type: 'Maha e-Seva' }];
+const FALLBACK_CSC = [];
 let cscOperators = FALLBACK_CSC;
-async function loadCscOperators() { const select = $('#cscOperatorSelect'); if (!select) return; try { const response = await fetch(`/api/csc-operators?state=${encodeURIComponent($('#calendarState')?.value || '')}`); const data = await response.json(); if (data.operators?.length) cscOperators = data.operators; } catch {} select.innerHTML = cscOperators.map((item, i) => `<option value="${i}">${item.operator_name} · ${item.village_taluka}</option>`).join(''); }
+async function loadCscOperators() { const select = $('#cscOperatorSelect'); if (!select) return; try { const response = await fetch(`/api/csc-operators?state=${encodeURIComponent($('#calendarState')?.value || '')}`); const data = await response.json(); cscOperators = data.operators || []; } catch {} select.innerHTML = cscOperators.map((item, i) => `<option value="${i}">${escapeHtml(item.operator_name)} · ${escapeHtml(item.village_taluka)}</option>`).join('') || '<option value="">No verified contacts yet</option>'; }
 function selectedScheme() { const query = createSearchQuery($('#schemeSearch')?.value || ''); return GOVERNMENT_SCHEMES.find((scheme) => query(scheme) > 0) || GOVERNMENT_SCHEMES[0]; }
 function speakText(text) { if (!('speechSynthesis' in window)) return; window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(text); utterance.lang = currentLanguage === 'hi' ? 'hi-IN' : 'en-IN'; utterance.rate = 0.85; window.speechSynthesis.speak(utterance); }
 document.addEventListener('click', (event) => { const button = event.target.closest('[data-speak]'); if (button) speakText(button.dataset.speak); });

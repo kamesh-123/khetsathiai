@@ -42,7 +42,7 @@ export async function onRequestMarketPost({ request, env }) {
     }
 
     try {
-        const response = await fetch(url.toString());
+        const response = await fetch(url.toString(), { signal: AbortSignal.timeout(8000) });
         if (!response.ok) throw new Error(`Market API returned ${response.status}`);
         const data = await response.json();
         const records = (data.records || []).map((record) => ({
