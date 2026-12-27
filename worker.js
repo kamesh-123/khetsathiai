@@ -3,8 +3,28 @@ import { onRequestMarketPost } from './functions/api/market-prices.js';
 import { onRequestGet as onRequestReverseGeocode } from './functions/api/reverse-geocode.js';
 import { onRequestAuth } from './functions/api/auth.js';
 
+const LIMITS = { '/api/chat': 'CHAT_LIMITER', '/api/auth/login': 'AUTH_LIMITER', '/api/auth/signup': 'AUTH_LIMITER', '/api/market-prices': 'API_LIMITER', '/api/reverse-geocode': 'API_LIMITER' };
+
 export default {
     async fetch(request, env) {
+        try {
+            const { pathname } = new URL(request.url);
+            const limiter = env[LIMITS[pathname]];
+            if (limiter) {
+                const key = `${pathname}:${request.headers.get('cf-connecting-ip') || 'unknown'}`;
+                if (!(await limiter.limit({ key })).success) {
+                    return Response.json({ error: 'Too many requests. Please wait a minute.' }, { status: 429, headers: { 'retry-after': '60' } });
+                }
+            }
+            return await route(request, env);
+        } catch (error) {
+            console.error('Unhandled request error:', error);
+            return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500 });
+        }
+    }
+};
+
+async function route(request, env) {
         const url = new URL(request.url);
         if (url.pathname === '/api/status') {
             if (request.method !== 'GET') {
@@ -65,5 +85,4 @@ export default {
             return onRequestReverseGeocode({ request, env });
         }
         return env.ASSETS.fetch(request);
-    }
-};
+}

@@ -15,3 +15,9 @@
 /wrangler-*.log
 /package.json
 /package-lock.json
+
+/migrations/
+/data/
+/test/
+/.github/
+/.gitignore
